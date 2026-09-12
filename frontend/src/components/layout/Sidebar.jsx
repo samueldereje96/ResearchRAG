@@ -5,6 +5,7 @@ import {
   Library,
   Folder,
   ChartNoAxesCombined,
+  FileCheck,
   Settings,
   Trash2,
 } from "lucide-react";
@@ -21,17 +22,25 @@ export function Sidebar({
 }) {
   return (
     <aside className="sidebar">
-      {/* Header with Brand */}
-      <div className="sidebar-header">
+      {/* Header with Brand - clicking starts a new chat */}
+      <div
+        className="sidebar-header"
+        onClick={() => {
+          onNewChat();
+          setActiveTab("chat");
+        }}
+        title="Start a new chat (ResearchRAG)"
+        style={{ cursor: "pointer", userSelect: "none" }}
+      >
         <div className="sidebar-brand">
           <span className="sidebar-brand-mark">◈</span>
-          <span className="sidebar-brand-title">Research RAG</span>
+          <span className="sidebar-brand-title">ResearchRAG</span>
         </div>
       </div>
 
       {/* Navigation Sections */}
       <div className="sidebar-nav">
-        {/* 1. PRIMARY WORKSPACE ACTIONS: New Chat, Papers, Collections, Benchmarks */}
+        {/* 1. PRIMARY WORKSPACE ACTIONS: New Chat, Papers, Collections, Benchmarks, Ground Truth */}
         <div className="nav-section">
           {/* New Chat as a clean, clickable nav-item with writing/notebook icon */}
           <div
@@ -84,6 +93,20 @@ export function Sidebar({
               <ChartNoAxesCombined size={16} />
               <span>Benchmarks</span>
             </div>
+          </div>
+
+          {/* Ground Truth */}
+          <div
+            className={`nav-item ${activeTab === "ground_truth" ? "active" : ""}`}
+            onClick={() => setActiveTab("ground_truth")}
+            style={{ cursor: "pointer" }}
+            title="20 ground-truth verified benchmark evaluation questions"
+          >
+            <div className="nav-item-left">
+              <FileCheck size={16} />
+              <span>Ground Truth</span>
+            </div>
+            <span className="nav-item-badge">20</span>
           </div>
         </div>
 

@@ -13,7 +13,7 @@ import {
 } from "lucide-react";
 import { api } from "../../api/client";
 
-export function BenchmarkDashboard({ onTestQuestionInChat }) {
+export function BenchmarkDashboard({ onTestQuestionInChat, onNavigateToGroundTruth }) {
   const [benchmark, setBenchmark] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
   const [selectedCategory, setSelectedCategory] = useState("all");
@@ -255,84 +255,53 @@ export function BenchmarkDashboard({ onTestQuestionInChat }) {
               </div>
             </div>
 
-            {/* 4. Interactive 20 Ground-Truth Benchmark Question Bank */}
-            {questions.length > 0 && (
-              <div style={{ border: "1px solid var(--border-default)", borderRadius: "10px", padding: "20px", backgroundColor: "var(--bg-surface)" }}>
-                <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "16px", flexWrap: "wrap", gap: "10px" }}>
-                  <div>
-                    <div style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
-                      Curated Ground-Truth Benchmark Questions ({questions.length})
-                    </div>
-                    <div style={{ fontSize: "12px", color: "var(--text-secondary)", marginTop: "2px" }}>
-                      Inspect the exact scientific queries used to empirically score retrieval accuracy
-                    </div>
-                  </div>
-
-                  {/* Category filters */}
-                  <div style={{ display: "flex", flexWrap: "wrap", gap: "6px" }}>
-                    {categories.map((c) => (
-                      <button
-                        key={c.id}
-                        onClick={() => setSelectedCategory(c.id)}
-                        style={{
-                          padding: "4px 10px",
-                          borderRadius: "6px",
-                          fontSize: "11.5px",
-                          border: "1px solid",
-                          borderColor: selectedCategory === c.id ? "var(--text-primary)" : "var(--border-default)",
-                          backgroundColor: selectedCategory === c.id ? "var(--text-primary)" : "var(--bg-secondary)",
-                          color: selectedCategory === c.id ? "var(--text-inverse)" : "var(--text-secondary)",
-                          cursor: "pointer",
-                          transition: "all var(--transition-fast)",
-                        }}
-                      >
-                        {c.label} ({c.count})
-                      </button>
-                    ))}
-                  </div>
+            {/* 4. Link to Dedicated Ground-Truth Benchmark Suite */}
+            <div
+              style={{
+                border: "1px solid var(--border-default)",
+                borderRadius: "8px",
+                padding: "20px 24px",
+                backgroundColor: "var(--bg-surface)",
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                flexWrap: "wrap",
+                gap: "16px",
+              }}
+            >
+              <div>
+                <div style={{ fontSize: "14.5px", fontWeight: 600, color: "var(--text-primary)" }}>
+                  Curated Ground-Truth Benchmark Suite (20 Questions)
                 </div>
-
-                <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
-                  {filteredQuestions.map((q, idx) => (
-                    <div
-                      key={q.id}
-                      style={{
-                        padding: "12px 16px",
-                        backgroundColor: "var(--bg-secondary)",
-                        border: "1px solid var(--border-default)",
-                        borderRadius: "8px",
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "center",
-                        gap: "14px",
-                      }}
-                    >
-                      <div style={{ display: "flex", flexDirection: "column", gap: "4px", flex: 1 }}>
-                        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-                          <span style={{ fontSize: "11px", fontFamily: "var(--font-mono)", color: "var(--text-muted)", fontWeight: 600 }}>
-                            {q.id.toUpperCase()}
-                          </span>
-                          <span style={{ fontSize: "10.5px", padding: "1px 6px", borderRadius: "4px", backgroundColor: "var(--bg-tertiary)", color: "var(--text-muted)", textTransform: "capitalize" }}>
-                            {q.category.replace("_", " ")}
-                          </span>
-                        </div>
-                        <div style={{ fontSize: "13px", color: "var(--text-primary)", lineHeight: 1.45, fontWeight: 500 }}>
-                          "{q.question}"
-                        </div>
-                        <div style={{ fontSize: "11.5px", color: "var(--text-muted)" }}>
-                          Target Evidence: <span style={{ fontFamily: "var(--font-mono)" }}>{q.target_papers.join(", ")}</span>
-                        </div>
-                      </div>
-
-                      <div style={{ display: "flex", alignItems: "center", gap: "6px", padding: "4px 8px", backgroundColor: "#f0fdf4", border: "1px solid #bbf7d0", borderRadius: "5px", fontSize: "11px", color: "#16a34a", fontWeight: 600 }}>
-                        <CheckCircle2 size={13} />
-                        <span>Rank #1 Verified</span>
-                      </div>
-                    </div>
-                  ))}
+                <div style={{ fontSize: "12.5px", color: "var(--text-secondary)", marginTop: "3px", maxWidth: "600px" }}>
+                  Explore the full repository of 20 verified scientific queries, target paper provenance, and domain categorization on the dedicated Ground Truth page.
                 </div>
               </div>
-            )}
+              {onNavigateToGroundTruth && (
+                <button
+                  onClick={onNavigateToGroundTruth}
+                  style={{
+                    display: "inline-flex",
+                    alignItems: "center",
+                    gap: "8px",
+                    padding: "8px 16px",
+                    backgroundColor: "var(--text-primary)",
+                    color: "var(--text-inverse)",
+                    border: "none",
+                    borderRadius: "6px",
+                    fontSize: "12.5px",
+                    fontWeight: 500,
+                    cursor: "pointer",
+                    transition: "opacity var(--transition-fast)",
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.opacity = "0.85")}
+                  onMouseLeave={(e) => (e.currentTarget.style.opacity = "1")}
+                >
+                  <span>Explore Ground Truth Suite</span>
+                  <ArrowRight size={14} />
+                </button>
+              )}
+            </div>
 
             {/* 5. Architectural Analysis & Key Empirical Lessons */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "14px" }}>

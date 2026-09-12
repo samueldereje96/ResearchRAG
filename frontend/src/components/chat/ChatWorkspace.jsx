@@ -1,4 +1,5 @@
 import React, { useRef, useEffect } from "react";
+import { Layers, BookOpen, CheckCircle2 } from "lucide-react";
 import { MessageItem } from "./MessageItem";
 import { ChatComposer } from "./ChatComposer";
 
@@ -60,17 +61,17 @@ export function ChatWorkspace({
             {/* Boxed Feature Highlights */}
             <div className="hero-features-box">
               <div className="hero-feature-item">
-                <span className="hero-feature-icon">⚡</span>
+                <Layers size={13} strokeWidth={2} className="hero-feature-icon-svg" />
                 <span className="hero-feature-text">Hybrid RRF Retrieval</span>
               </div>
               <div className="hero-feature-sep">·</div>
               <div className="hero-feature-item">
-                <span className="hero-feature-icon">📚</span>
+                <BookOpen size={13} strokeWidth={2} className="hero-feature-icon-svg" />
                 <span className="hero-feature-text">35 Literature Papers</span>
               </div>
               <div className="hero-feature-sep">·</div>
               <div className="hero-feature-item">
-                <span className="hero-feature-icon">🎯</span>
+                <CheckCircle2 size={13} strokeWidth={2} className="hero-feature-icon-svg" />
                 <span className="hero-feature-text">Grounded Inline Citations</span>
               </div>
             </div>

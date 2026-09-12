@@ -4,6 +4,7 @@ import { ChatWorkspace } from "./components/chat/ChatWorkspace";
 import { EvidenceDrawer } from "./components/evidence/EvidenceDrawer";
 import { PapersLibrary } from "./components/papers/PapersLibrary";
 import { BenchmarkDashboard } from "./components/benchmarks/BenchmarkDashboard";
+import { GroundTruthPage } from "./components/benchmarks/GroundTruthPage";
 import { CollectionsView } from "./components/collections/CollectionsView";
 import { SettingsModal } from "./components/settings/SettingsModal";
 import { api } from "./api/client";
@@ -287,7 +288,24 @@ export default function App() {
           <PapersLibrary initialFilter={papersFilter} />
         )}
 
-        {activeTab === "benchmarks" && <BenchmarkDashboard />}
+        {activeTab === "benchmarks" && (
+          <BenchmarkDashboard
+            onNavigateToGroundTruth={() => setActiveTab("ground_truth")}
+            onTestQuestionInChat={(query) => {
+              setInput(query);
+              setActiveTab("chat");
+            }}
+          />
+        )}
+
+        {activeTab === "ground_truth" && (
+          <GroundTruthPage
+            onTestQuestionInChat={(query) => {
+              setInput(query);
+              setActiveTab("chat");
+            }}
+          />
+        )}
 
         {activeTab === "collections" && (
           <CollectionsView
