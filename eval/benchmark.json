@@ -1,0 +1,122 @@
+[
+  {
+    "id": "q01",
+    "question": "What audio modalities and user metadata are collected by the Coswara database for COVID-19 diagnosis?",
+    "target_papers": ["sharma_2020_coswara_2005_10548"],
+    "category": "datasets"
+  },
+  {
+    "id": "q02",
+    "question": "How does the Audio Spectrogram Transformer (AST) architecture process 2D audio spectrograms without convolution?",
+    "target_papers": ["gong_2021_ast_2104_01778"],
+    "category": "architectures"
+  },
+  {
+    "id": "q03",
+    "question": "What is the COUGHVID crowdsourcing dataset and how many cough recordings does it contain?",
+    "target_papers": ["orlandic_2020_the_2009_11644"],
+    "category": "datasets"
+  },
+  {
+    "id": "q04",
+    "question": "What performance (AUC) did researchers achieve when distinguishing COVID-19 coughs from asthma and healthy controls in crowdsourced data?",
+    "target_papers": ["brown_2020_exploring_2006_05919"],
+    "category": "clinical_metrics"
+  },
+  {
+    "id": "q05",
+    "question": "What enhanced time-derivative acoustic features (velocity and acceleration maps) are extracted for cough detection camera systems?",
+    "target_papers": ["lee_2021_deep_2107_13260"],
+    "category": "feature_engineering"
+  },
+  {
+    "id": "q06",
+    "question": "How are contact microphones and acoustic microphones compared for automatic cough detection?",
+    "target_papers": ["drugman_2020_audio_2005_05313"],
+    "category": "sensors"
+  },
+  {
+    "id": "q07",
+    "question": "What machine learning approaches are used to predict Tuberculosis from real-world cough audio recordings and metadata?",
+    "target_papers": ["kafentzis_2023_predicting_2307_04842", "kafentzis_2026_tuberculosis_2601_07969"],
+    "category": "disease_screening"
+  },
+  {
+    "id": "q08",
+    "question": "How does the CoughViT vision transformer use self-supervised learning for cough audio representation?",
+    "target_papers": ["luong_2025_coughvit_2508_03764"],
+    "category": "architectures"
+  },
+  {
+    "id": "q09",
+    "question": "What statistically significant diagnostic signal (AUC) was demonstrated in the Cough Against COVID study?",
+    "target_papers": ["bagad_2020_cough_2009_08790"],
+    "category": "clinical_metrics"
+  },
+  {
+    "id": "q10",
+    "question": "How does EarCough enable continuous cough event detection on hearable devices?",
+    "target_papers": ["zhang_2023_earcough_2303_10445"],
+    "category": "sensors"
+  },
+  {
+    "id": "q11",
+    "question": "What are the comparative advantages of hysteresis comparator versus RMS threshold methods for cough segmentation?",
+    "target_papers": ["atmaja_2022_comparing_2210_02057"],
+    "category": "signal_processing"
+  },
+  {
+    "id": "q12",
+    "question": "How are smartwatch microphone sensors harnessed for cough detection and classification in daily life?",
+    "target_papers": ["jaiswal_2024_harnessing_2401_17738"],
+    "category": "sensors"
+  },
+  {
+    "id": "q13",
+    "question": "What machine learning models classify both Tuberculosis and COVID-19 from cough audio recordings?",
+    "target_papers": ["pahar_2022_automatic_2205_05480"],
+    "category": "disease_screening"
+  },
+  {
+    "id": "q14",
+    "question": "How does independent subspace analysis enable audio-based cough counting?",
+    "target_papers": ["leamy_2021_audiobased_2104_06798"],
+    "category": "signal_processing"
+  },
+  {
+    "id": "q15",
+    "question": "What pipeline was proposed for the C2C Cough to COVID-19 detection in the BHI 2023 Data Challenge?",
+    "target_papers": ["chung_2023_cc_2311_00364"],
+    "category": "benchmarks"
+  },
+  {
+    "id": "q16",
+    "question": "How does the IATos AI pre-screening tool process cough sounds for COVID-19 triage?",
+    "target_papers": ["pizzo_2021_iatos_2104_13247"],
+    "category": "disease_screening"
+  },
+  {
+    "id": "q17",
+    "question": "What audio features were identified as most informative for automatic cough detection by Drugman et al.?",
+    "target_papers": ["drugman_2020_assessment_2001_00580"],
+    "category": "feature_engineering"
+  },
+  {
+    "id": "q18",
+    "question": "How does the Cough-E algorithm provide multimodal and privacy-preserving cough detection?",
+    "target_papers": ["albini_2024_coughe_2410_24066"],
+    "category": "sensors"
+  },
+  {
+    "id": "q19",
+    "question": "What end-to-end deep learning methods detect COVID-19 directly from combined breath and cough audio?",
+    "target_papers": ["coppock_2021_endend_2102_08359"],
+    "category": "architectures"
+  },
+  {
+    "id": "q20",
+    "question": "What non-invasive accelerometer and audio fusion techniques are used for automatic cough detection?",
+    "target_papers": ["pahar_2021_automatic_2109_00103"],
+    "category": "sensors"
+  }
+]

@@ -1,0 +1,42 @@
+[
+  {
+    "pipeline": "Fixed-Size + Dense",
+    "recall@1": 0.95,
+    "recall@3": 0.95,
+    "recall@5": 1.0,
+    "mrr": 0.96,
+    "mean_latency_ms": 6.670249999297084
+  },
+  {
+    "pipeline": "Section-Aware + Dense",
+    "recall@1": 0.95,
+    "recall@3": 1.0,
+    "recall@5": 1.0,
+    "mrr": 0.975,
+    "mean_latency_ms": 14.782489997742232
+  },
+  {
+    "pipeline": "Section-Aware + BM25",
+    "recall@1": 0.9,
+    "recall@3": 0.95,
+    "recall@5": 0.95,
+    "mrr": 0.925,
+    "mean_latency_ms": 5.5208999998285435
+  },
+  {
+    "pipeline": "Section-Aware + Hybrid (RRF)",
+    "recall@1": 1.0,
+    "recall@3": 1.0,
+    "recall@5": 1.0,
+    "mrr": 1.0,
+    "mean_latency_ms": 16.492285000276752
+  },
+  {
+    "pipeline": "Section-Aware + Hybrid + Reranker",
+    "recall@1": 0.95,
+    "recall@3": 1.0,
+    "recall@5": 1.0,
+    "mrr": 0.975,
+    "mean_latency_ms": 601.5459249996638
+  }
+]

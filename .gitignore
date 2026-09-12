@@ -1,0 +1,28 @@
+# Python virtual environment
+.env/
+env/
+venv/
+ENV/
+
+# Python cache & artifacts
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Node.js & Vite
+node_modules/
+frontend/node_modules/
+dist/
+frontend/dist/
+*.local
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Large binary PDF files (can be fetched via download_papers.py)
+# data/raw/papers/*.pdf

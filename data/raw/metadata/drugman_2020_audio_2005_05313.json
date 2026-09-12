@@ -1,0 +1,19 @@
+{
+  "paper_id": "drugman_2020_audio_2005_05313",
+  "title": "Audio and Contact Microphones for Cough Detection",
+  "authors": [
+    "Thomas Drugman",
+    "Jerome Urbain",
+    "Nathalie Bauwens",
+    "Ricardo Chessini",
+    "Anne-Sophie Aubriot",
+    "Patrick Lebecque",
+    "Thierry Dutoit"
+  ],
+  "year": 2020,
+  "venue": "arXiv / Conference",
+  "arxiv_id": "2005.05313",
+  "category": "cough_detection",
+  "url": "https://arxiv.org/pdf/2005.05313.pdf",
+  "abstract": "In the framework of assessing the pathology severity in chronic cough diseases, medical literature underlines the lack of tools for allowing the automatic, objective and reliable detection of cough events. This paper describes a system based on two microphones which we developed for this purpose. The proposed approach relies on a large variety of audio descriptors, an efficient algorithm of feature selection based on their mutual information and the use of artificial neural networks. First, the possible use of a contact microphone (placed on the patient's thorax or trachea) in complement to the audio signal is investigated. This study underlines that this contact microphone suffers from reliability issues, and conveys little new relevant information compared to the audio modality. Secondly, the proposed audio-only approach is compared to a commercially available system using four sensors on a database with different sound categories often misdetected as coughs, and produced in various conditions. With average sensitivity and specificity of 94.7% and 95% respectively, the proposed method achieves better cough detection performance than the commercial system."
+}

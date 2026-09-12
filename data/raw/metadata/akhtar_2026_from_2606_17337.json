@@ -1,0 +1,17 @@
+{
+  "paper_id": "akhtar_2026_from_2606_17337",
+  "title": "From Signals to Patterns: Non-Invasive Tuberculosis Detection from Cough Audio using Bandit Weighted Hyperbolic Prototypes",
+  "authors": [
+    "Mohd Mujtaba Akhtar",
+    " Girish",
+    "Sanjam Wadhwa",
+    "Muskaan Singh",
+    "Ning Ma"
+  ],
+  "year": 2026,
+  "venue": "arXiv / Conference",
+  "arxiv_id": "2606.17337",
+  "category": "cough_detection",
+  "url": "https://arxiv.org/pdf/2606.17337.pdf",
+  "abstract": "In this study, we focus on cough-based tuberculosis screening (CBTS) and hypothesize that fusing speech/audio foundation representations with spectral descriptors will yield stronger screening performance. We expect this fusion to reveal complementary strengths: spectral features preserve fine-grained short-time acoustic detail in cough signals, while foundation embeddings capture higher-level temporal and event-level patterns learned from large-scale pretraining. To this end, we propose COBALT, a novel fusion framework based on codebook-aligned hyperbolic prototypes and bandit-style reliability weighting to integrate heterogeneous representations effectively. Using the CODA TB DREAM Challenge benchmark, COBALT consistently outperforms individual representations and a concatenation baseline, achieving the best overall performance when fusing MFCC with PaSST thereby establishing a new state-of-the-art on the benchmark."
+}
