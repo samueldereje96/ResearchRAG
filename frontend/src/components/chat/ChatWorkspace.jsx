@@ -31,74 +31,94 @@ export function ChatWorkspace({
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages, isLoading]);
 
+  const composerProps = {
+    input,
+    setInput,
+    onSend,
+    isLoading,
+    models,
+    selectedModel,
+    onSelectModel,
+    retrievalConfig,
+    onChangeRetrievalConfig,
+    genParams,
+    onChangeGenParams,
+    onResetGenParams,
+  };
+
   return (
     <div className="chat-container">
       {messages.length === 0 ? (
-        <div className="chat-empty-state">
-          <div className="empty-state-title">Research RAG</div>
-          <div className="empty-state-subtitle">
-            Ask questions across your scientific respiratory acoustics collection. Grounded with citations.
+        <div className="chat-empty-hero">
+          {/* 1. Top Greeting & Context */}
+          <div className="hero-text-group">
+            <h1 className="hero-heading">Let's dive into research</h1>
+            <p className="hero-description">
+              Ask deep scientific questions across 35 peer-reviewed papers on respiratory acoustics,
+              cough sound classification, and clinical AI diagnostics. Every claim is strictly grounded with citations.
+            </p>
+            <div className="empty-state-tags">
+              <span className="empty-state-tag">Hybrid Retrieval</span>
+              <span className="empty-state-tag">35 Papers</span>
+              <span className="empty-state-tag">Grounded Citations</span>
+            </div>
           </div>
 
-          <div className="empty-state-tags">
-            <span className="empty-state-tag">Hybrid Retrieval</span>
-            <span className="empty-state-tag">35 Papers</span>
-            <span className="empty-state-tag">Grounded Citations</span>
+          {/* 2. Chat Box in the Center */}
+          <div className="hero-composer-wrapper">
+            <ChatComposer {...composerProps} />
           </div>
 
-          <div className="prompt-suggestions">
-            {SUGGESTED_PROMPTS.map((prompt, i) => (
-              <button
-                key={i}
-                className="suggestion-pill"
-                onClick={() => {
-                  setInput(prompt);
-                }}
-              >
-                "{prompt}"
-              </button>
-            ))}
+          {/* 3. Sample Chats at the Bottom */}
+          <div className="hero-samples-group">
+            <div className="hero-samples-label">Suggested research questions</div>
+            <div className="hero-samples-grid">
+              {SUGGESTED_PROMPTS.map((prompt, i) => (
+                <button
+                  key={i}
+                  className="hero-sample-pill"
+                  onClick={() => {
+                    setInput(prompt);
+                  }}
+                >
+                  <span className="hero-sample-quote">“</span>
+                  <span className="hero-sample-text">{prompt}</span>
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       ) : (
-        <div className="chat-messages">
-          {messages.map((msg, index) => (
-            <MessageItem
-              key={index}
-              message={msg}
-              onCitationClick={onCitationClick}
-            />
-          ))}
+        <>
+          {/* Active Conversation Messages */}
+          <div className="chat-messages">
+            {messages.map((msg, index) => (
+              <MessageItem
+                key={index}
+                message={msg}
+                onCitationClick={onCitationClick}
+              />
+            ))}
 
-          {isLoading && (
-            <div className="message-row">
-              <div className="message-sender">Research RAG</div>
-              <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--text-muted)", fontSize: "13.5px" }}>
-                <span className="spinner-dot" style={{ display: "inline-block", width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "var(--text-primary)", animation: "pulse 1.2s infinite" }} />
-                <span>Synthesizing evidence from scientific papers...</span>
+            {isLoading && (
+              <div className="message-row message-row-assistant">
+                <div className="message-sender-line message-sender-assistant">
+                  <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>Research RAG</span>
+                </div>
+                <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--text-muted)", fontSize: "13.5px", padding: "8px 0" }}>
+                  <span className="spinner-dot" style={{ display: "inline-block", width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "var(--text-primary)", animation: "pulse 1.2s infinite" }} />
+                  <span>Synthesizing evidence from scientific papers...</span>
+                </div>
               </div>
-            </div>
-          )}
+            )}
 
-          <div ref={messagesEndRef} />
-        </div>
+            <div ref={messagesEndRef} />
+          </div>
+
+          {/* Fixed Composer during chat */}
+          <ChatComposer {...composerProps} />
+        </>
       )}
-
-      {/* Composer */}
-      <ChatComposer
-        input={input}
-        setInput={setInput}
-        onSend={onSend}
-        isLoading={isLoading}
-        models={models}
-        selectedModel={selectedModel}
-        onSelectModel={onSelectModel}
-        retrievalConfig={retrievalConfig}
-        onChangeRetrievalConfig={onChangeRetrievalConfig}
-        genParams={genParams}
-        onChangeGenParams={onChangeGenParams}
-        onResetGenParams={onResetGenParams}
-      />
     </div>
   );
 }

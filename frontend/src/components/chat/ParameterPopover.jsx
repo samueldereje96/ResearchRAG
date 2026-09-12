@@ -54,10 +54,16 @@ export function ParameterPopover({ params, onChange, onReset }) {
               step="0.05"
               value={params.temperature}
               onChange={(e) => onChange({ ...params, temperature: parseFloat(e.target.value) })}
-              style={{ width: "100%", accentColor: "var(--text-primary)", cursor: "pointer" }}
+              className="temperature-gradient-slider"
+              title={`Temperature: ${params.temperature.toFixed(2)}`}
             />
-            <span style={{ fontSize: "10.5px", color: "var(--text-muted)" }}>
-              Lower values (0.0-0.2) force strict factual adherence.
+            <div style={{ display: "flex", justifyContent: "space-between", fontSize: "10px", marginTop: "1px" }}>
+              <span style={{ color: "#16a34a", fontWeight: 500 }}>Precise</span>
+              <span style={{ color: "#ca8a04", fontWeight: 500 }}>Balanced</span>
+              <span style={{ color: "#dc2626", fontWeight: 500 }}>Creative</span>
+            </div>
+            <span style={{ fontSize: "10.5px", color: "var(--text-muted)", marginTop: "2px" }}>
+              Lower values enforce strict factual grounding; higher values encourage expressive synthesis.
             </span>
           </div>
 

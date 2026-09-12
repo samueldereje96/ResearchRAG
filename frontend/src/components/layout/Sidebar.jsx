@@ -25,7 +25,7 @@ export function Sidebar({
       <div className="sidebar-header">
         <div className="sidebar-brand">
           <span className="sidebar-brand-mark">◈</span>
-          <span className="text-2xl">Research RAG</span>
+          <span className="sidebar-brand-title">Research RAG</span>
         </div>
         <button
           className="new-chat-btn"
