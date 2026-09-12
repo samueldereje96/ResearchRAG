@@ -148,6 +148,14 @@ class BenchmarkStrategyResult(BaseModel):
         populate_by_name = True
 
 
+class BenchmarkQuestionItem(BaseModel):
+    id: str
+    question: str
+    target_papers: List[str]
+    category: str
+
+
 class BenchmarkSummaryResponse(BaseModel):
     total_benchmark_questions: int
     results: List[BenchmarkStrategyResult]
+    questions: Optional[List[BenchmarkQuestionItem]] = None

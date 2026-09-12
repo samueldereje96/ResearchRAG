@@ -32,6 +32,7 @@ from src.api.schemas import (
     TitleResponse,
     BenchmarkSummaryResponse,
     BenchmarkStrategyResult,
+    BenchmarkQuestionItem,
 )
 
 logger = logging.getLogger("api_server")
@@ -417,7 +418,27 @@ async def get_benchmark_summary():
         for r in results
     ]
 
+    # Load benchmark questions if available
+    benchmark_questions = []
+    bench_q_path = Path("eval/benchmark.json")
+    if bench_q_path.exists():
+        try:
+            with open(bench_q_path, "r", encoding="utf-8") as f:
+                raw_qs = json.load(f)
+                benchmark_questions = [
+                    BenchmarkQuestionItem(
+                        id=q.get("id", f"q{i}"),
+                        question=q["question"],
+                        target_papers=q.get("target_papers", []),
+                        category=q.get("category", "General"),
+                    )
+                    for i, q in enumerate(raw_qs, 1)
+                ]
+        except Exception as e:
+            logger.warning(f"Could not load benchmark questions: {e}")
+
     return BenchmarkSummaryResponse(
-        total_benchmark_questions=20,
+        total_benchmark_questions=len(benchmark_questions) or 20,
         results=strategy_results,
+        questions=benchmark_questions,
     )

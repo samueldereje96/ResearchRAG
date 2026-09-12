@@ -312,6 +312,36 @@ button {
   line-height: 1.5;
 }
 
+.hero-features-box {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 6px 16px;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border-default);
+  border-radius: 9999px;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.03);
+  margin-top: 4px;
+}
+
+.hero-feature-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-secondary);
+}
+
+.hero-feature-icon {
+  font-size: 13px;
+}
+
+.hero-feature-sep {
+  color: var(--border-strong);
+  font-weight: bold;
+}
+
 .hero-composer-wrapper {
   width: 100%;
   max-width: 720px;

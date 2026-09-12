@@ -24,6 +24,10 @@ export function EvidenceDrawer({ evidence, onClose, onOpenPaper }) {
   const year = paper_metadata?.year || 2021;
   const arxiv_id = paper_metadata?.arxiv_id;
 
+  // Extract explicit section heading if encoded in chunk
+  const rawSectionFromText = text?.match(/\[Section:\s*([^\]]+)\]/i)?.[1];
+  const displaySectionTitle = rawSectionFromText || section_title || "General / Abstract";
+
   // Strip contextual chunk metadata prefix e.g. "[Paper: ...] [Section: ...]"
   const cleanExcerpt = (text || "")
     .replace(/^\[Paper:[^\]]+\]\s*(?:\[Section:[^\]]+\])?\s*/i, "")
@@ -131,7 +135,7 @@ export function EvidenceDrawer({ evidence, onClose, onOpenPaper }) {
               )}
             </div>
 
-            {/* 2. Section clearly */}
+            {/* 2. Section Title clearly */}
             <div style={{ borderTop: "1px solid var(--border-subtle)", paddingTop: "10px" }}>
               <div
                 style={{
@@ -140,33 +144,37 @@ export function EvidenceDrawer({ evidence, onClose, onOpenPaper }) {
                   textTransform: "uppercase",
                   color: "var(--text-muted)",
                   letterSpacing: "0.04em",
-                  marginBottom: "3px",
+                  marginBottom: "4px",
                 }}
               >
-                Section & Location
+                Section Title
               </div>
               <div
                 style={{
-                  display: "inline-flex",
+                  display: "flex",
                   alignItems: "center",
-                  gap: "6px",
-                  padding: "4px 8px",
-                  backgroundColor: "var(--bg-tertiary)",
-                  borderRadius: "5px",
-                  fontSize: "12.5px",
-                  fontWeight: 500,
-                  color: "var(--text-primary)",
+                  justifyContent: "space-between",
+                  gap: "8px",
                 }}
               >
-                <span>§ {section_title || "General / Abstract"}</span>
+                <div
+                  style={{
+                    fontSize: "13.5px",
+                    fontWeight: 600,
+                    color: "var(--text-primary)",
+                  }}
+                >
+                  § {displaySectionTitle}
+                </div>
                 {page && (
                   <span
                     style={{
                       fontFamily: "var(--font-mono)",
                       fontSize: "11px",
                       color: "var(--text-muted)",
-                      borderLeft: "1px solid var(--border-default)",
-                      paddingLeft: "6px",
+                      backgroundColor: "var(--bg-tertiary)",
+                      padding: "2px 6px",
+                      borderRadius: "4px",
                     }}
                   >
                     p. {page}

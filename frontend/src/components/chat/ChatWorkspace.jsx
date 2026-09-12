@@ -57,10 +57,22 @@ export function ChatWorkspace({
               Ask deep scientific questions across 35 peer-reviewed papers on respiratory acoustics,
               cough sound classification, and clinical AI diagnostics. Every claim is strictly grounded with citations.
             </p>
-            <div className="empty-state-tags">
-              <span className="empty-state-tag">Hybrid Retrieval</span>
-              <span className="empty-state-tag">35 Papers</span>
-              <span className="empty-state-tag">Grounded Citations</span>
+            {/* Boxed Feature Highlights */}
+            <div className="hero-features-box">
+              <div className="hero-feature-item">
+                <span className="hero-feature-icon">⚡</span>
+                <span className="hero-feature-text">Hybrid RRF Retrieval</span>
+              </div>
+              <div className="hero-feature-sep">·</div>
+              <div className="hero-feature-item">
+                <span className="hero-feature-icon">📚</span>
+                <span className="hero-feature-text">35 Literature Papers</span>
+              </div>
+              <div className="hero-feature-sep">·</div>
+              <div className="hero-feature-item">
+                <span className="hero-feature-icon">🎯</span>
+                <span className="hero-feature-text">Grounded Inline Citations</span>
+              </div>
             </div>
           </div>
 
