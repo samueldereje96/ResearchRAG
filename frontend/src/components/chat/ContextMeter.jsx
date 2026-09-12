@@ -2,9 +2,8 @@ import React, { useState } from "react";
 
 export function ContextMeter({ input = "", topK = 5, historyLength = 0 }) {
   const [showTooltip, setShowTooltip] = useState(false);
-
-  // Model context limit (default Ollama context window)
-  const MAX_CONTEXT = 8192;
+  // Default expanded context window: 64k (65,536 tokens), expandable up to 256k
+  const [maxContext, setMaxContext] = useState(65536);
 
   // Approximate token counts
   const systemPromptTokens = 420;
@@ -13,15 +12,15 @@ export function ContextMeter({ input = "", topK = 5, historyLength = 0 }) {
   const historyTokens = (historyLength || 0) * 220;
 
   const currentTokens = Math.min(
-    MAX_CONTEXT,
+    maxContext,
     systemPromptTokens + passageTokens + inputTokens + historyTokens
   );
 
-  const percentage = Math.min(100, Math.max(1, Math.round((currentTokens / MAX_CONTEXT) * 100)));
+  const percentage = Math.min(100, Math.max(1, Math.round((currentTokens / maxContext) * 100)));
 
   // Determine dynamic color based on thresholds: Green -> Yellow -> Red
   let statusColor = "#16a34a"; // Green (0-50%)
-  let statusText = "Optimal factual density";
+  let statusText = "High headroom & low latency";
   if (percentage > 80) {
     statusColor = "#dc2626"; // Red (>80%)
     statusText = "High context saturation";
@@ -95,16 +94,15 @@ export function ContextMeter({ input = "", topK = 5, historyLength = 0 }) {
             position: "absolute",
             bottom: "calc(100% + 8px)",
             right: 0,
-            width: "240px",
+            width: "260px",
             backgroundColor: "var(--bg-surface)",
             border: "1px solid var(--border-default)",
             borderRadius: "8px",
-            boxShadow: "0 8px 24px rgba(0, 0, 0, 0.12)",
+            boxShadow: "0 8px 24px rgba(0, 0, 0, 0.14)",
             padding: "12px",
             zIndex: 150,
             fontSize: "12px",
             lineHeight: 1.45,
-            pointerEvents: "none",
           }}
         >
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: "6px" }}>
@@ -118,10 +116,34 @@ export function ContextMeter({ input = "", topK = 5, historyLength = 0 }) {
             <span style={{ fontFamily: "var(--font-mono)", fontWeight: 500, color: "var(--text-primary)" }}>
               {currentTokens.toLocaleString()}
             </span>{" "}
-            / {MAX_CONTEXT.toLocaleString()} tokens
+            / {maxContext.toLocaleString()} tokens
           </div>
 
-          {/* Mini multi-segment progress bar */}
+          {/* Context window size selector buttons */}
+          <div style={{ display: "flex", gap: "4px", marginBottom: "10px" }}>
+            {[32768, 65536, 131072, 262144].map((sz) => (
+              <button
+                key={sz}
+                onClick={() => setMaxContext(sz)}
+                style={{
+                  flex: 1,
+                  padding: "3px 0",
+                  fontSize: "10.5px",
+                  borderRadius: "4px",
+                  border: "1px solid",
+                  borderColor: maxContext === sz ? "var(--text-primary)" : "var(--border-default)",
+                  backgroundColor: maxContext === sz ? "var(--text-primary)" : "var(--bg-secondary)",
+                  color: maxContext === sz ? "var(--text-inverse)" : "var(--text-muted)",
+                  cursor: "pointer",
+                  fontFamily: "var(--font-mono)",
+                }}
+              >
+                {sz >= 1000 ? `${sz / 1024}k` : sz}
+              </button>
+            ))}
+          </div>
+
+          {/* Mini progress bar */}
           <div
             style={{
               width: "100%",
@@ -146,15 +168,15 @@ export function ContextMeter({ input = "", topK = 5, historyLength = 0 }) {
           <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "11px", color: "var(--text-muted)" }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>Retrieved Evidence ({topK} chunks):</span>
-              <span style={{ fontFamily: "var(--font-mono)" }}>~{passageTokens} tok</span>
+              <span style={{ fontFamily: "var(--font-mono)" }}>~{passageTokens.toLocaleString()} tok</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>System & Query:</span>
-              <span style={{ fontFamily: "var(--font-mono)" }}>~{systemPromptTokens + inputTokens} tok</span>
+              <span style={{ fontFamily: "var(--font-mono)" }}>~{(systemPromptTokens + inputTokens).toLocaleString()} tok</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Remaining Headroom:</span>
-              <span style={{ fontFamily: "var(--font-mono)" }}>~{MAX_CONTEXT - currentTokens} tok</span>
+              <span>Available Headroom:</span>
+              <span style={{ fontFamily: "var(--font-mono)" }}>~{(maxContext - currentTokens).toLocaleString()} tok</span>
             </div>
           </div>
 

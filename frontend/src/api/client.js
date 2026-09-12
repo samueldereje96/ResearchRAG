@@ -58,4 +58,11 @@ export const api = {
 
   // Benchmark Evaluation Summary
   getBenchmarkSummary: () => request("/api/benchmark/summary"),
+
+  // LLM Chat Title Generation
+  generateTitle: (query, model) =>
+    request("/api/chat/title", {
+      method: "POST",
+      body: JSON.stringify({ query, model }),
+    }),
 };

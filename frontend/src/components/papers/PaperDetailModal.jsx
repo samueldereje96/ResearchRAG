@@ -157,15 +157,34 @@ export function PaperDetailModal({ paperId, onClose }) {
                       {selectedSection === i && (
                         <div
                           style={{
-                            marginTop: "8px",
-                            paddingTop: "8px",
-                            borderTop: "1px solid var(--border-subtle)",
-                            fontSize: "12.5px",
-                            color: "var(--text-secondary)",
-                            lineHeight: 1.5,
+                            marginTop: "10px",
+                            padding: "12px 14px",
+                            backgroundColor: "var(--bg-primary)",
+                            borderRadius: "6px",
+                            border: "1px solid var(--border-default)",
+                            fontSize: "13px",
+                            color: "var(--text-primary)",
+                            lineHeight: 1.65,
+                            maxHeight: "380px",
+                            overflowY: "auto",
+                            whiteSpace: "pre-wrap",
                           }}
                         >
-                          {sec.preview}
+                          <div
+                            style={{
+                              display: "flex",
+                              justifyContent: "space-between",
+                              marginBottom: "8px",
+                              fontSize: "11px",
+                              color: "var(--text-muted)",
+                              textTransform: "uppercase",
+                              fontWeight: 600,
+                              letterSpacing: "0.04em",
+                            }}
+                          >
+                            <span>Full Section Content ({sec.text_length} characters)</span>
+                          </div>
+                          {sec.content || sec.preview}
                         </div>
                       )}
                     </div>

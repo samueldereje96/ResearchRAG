@@ -910,16 +910,17 @@ button {
 }
 
 .new-chat-nav-item {
-  margin-bottom: 6px;
-  background-color: var(--bg-surface);
-  border: 1px solid var(--border-default);
+  margin-bottom: 2px;
+  background-color: transparent;
+  border: 1px solid transparent;
   color: var(--text-primary);
   border-radius: 6px;
+  transition: all var(--transition-fast);
 }
 
 .new-chat-nav-item:hover {
-  border-color: var(--border-strong);
   background-color: var(--bg-hover);
+  border-color: transparent;
 }
 
 .context-meter-badge:hover {

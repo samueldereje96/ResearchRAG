@@ -24,6 +24,11 @@ export function EvidenceDrawer({ evidence, onClose, onOpenPaper }) {
   const year = paper_metadata?.year || 2021;
   const arxiv_id = paper_metadata?.arxiv_id;
 
+  // Strip contextual chunk metadata prefix e.g. "[Paper: ...] [Section: ...]"
+  const cleanExcerpt = (text || "")
+    .replace(/^\[Paper:[^\]]+\]\s*(?:\[Section:[^\]]+\])?\s*/i, "")
+    .trim();
+
   return (
     <aside className="evidence-drawer">
       {/* Header */}
@@ -198,7 +203,7 @@ export function EvidenceDrawer({ evidence, onClose, onOpenPaper }) {
                   overflowY: "auto",
                 }}
               >
-                {text}
+                {cleanExcerpt}
               </div>
             </div>
           </div>

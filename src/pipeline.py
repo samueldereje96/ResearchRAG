@@ -130,6 +130,7 @@ class ScientificRAGPipeline:
         model: Optional[str] = None,
         temperature: float = 0.1,
         max_tokens: int = 2048,
+        num_ctx: int = 65536,
     ) -> RAGResult:
         """
         Executes end-to-end scientific RAG workflow.
@@ -144,6 +145,7 @@ class ScientificRAGPipeline:
             model: Optional model identifier (overrides default).
             temperature: Sampling temperature for LLM.
             max_tokens: Maximum tokens in generated completion.
+            num_ctx: Context window size for Ollama runner.
         """
         total_start = time.perf_counter()
 
@@ -186,6 +188,7 @@ class ScientificRAGPipeline:
             model=target_model,
             temperature=temperature,
             max_tokens=max_tokens,
+            num_ctx=num_ctx,
         )
 
         # Step 4: Parse Citations

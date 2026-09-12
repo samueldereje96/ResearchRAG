@@ -126,18 +126,41 @@ export default function App() {
     const updatedMessages = [...currentChat.messages, userMsg];
 
     // Update session title on first message
-    const title =
-      currentChat.messages.length === 0
-        ? queryText.slice(0, 32) + (queryText.length > 32 ? "..." : "")
-        : currentChat.title;
+    const isFirstMessage = currentChat.messages.length === 0;
+    const placeholderTitle = isFirstMessage ? "Synthesizing..." : currentChat.title;
 
     setChatHistory((prev) =>
       prev.map((c) =>
         c.id === currentChat.id
-          ? { ...c, title, messages: updatedMessages }
+          ? { ...c, title: placeholderTitle, messages: updatedMessages }
           : c
       )
     );
+
+    // Asynchronously generate concise LLM title
+    if (isFirstMessage) {
+      const activeSessionId = currentChat.id;
+      api
+        .generateTitle(queryText, selectedModel)
+        .then((res) => {
+          if (res && res.title) {
+            setChatHistory((prev) =>
+              prev.map((c) =>
+                c.id === activeSessionId ? { ...c, title: res.title } : c
+              )
+            );
+          }
+        })
+        .catch(() => {
+          setChatHistory((prev) =>
+            prev.map((c) =>
+              c.id === activeSessionId
+                ? { ...c, title: queryText.slice(0, 28) + (queryText.length > 28 ? "..." : "") }
+                : c
+            )
+          );
+        });
+    }
 
     setIsLoading(true);
 

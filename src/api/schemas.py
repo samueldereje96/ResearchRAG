@@ -41,6 +41,7 @@ class SectionSummary(BaseModel):
     section_title: str
     text_length: int
     preview: str
+    content: str = ""
 
 
 class PaperDetail(BaseModel):
@@ -106,6 +107,16 @@ class QueryRequest(BaseModel):
     model: Optional[str] = Field(None, example="llama3.1:8b")
     temperature: float = Field(0.1, ge=0.0, le=1.0, example=0.1)
     max_tokens: int = Field(1024, ge=64, le=4096, example=1024)
+    num_ctx: int = Field(65536, ge=4096, le=262144, example=65536)
+
+
+class TitleRequest(BaseModel):
+    query: str = Field(..., min_length=1, example="How does AST process 2D audio?")
+    model: Optional[str] = Field(None, example="llama3.1:8b")
+
+
+class TitleResponse(BaseModel):
+    title: str
 
 
 class QueryResponse(BaseModel):

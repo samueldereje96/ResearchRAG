@@ -71,6 +71,7 @@ class OllamaClient(BaseLLMClient):
         model: Optional[str] = None,
         temperature: float = 0.1,
         max_tokens: int = 1024,
+        num_ctx: int = 65536,
     ) -> LLMResponse:
         """
         Executes a completion using Ollama's chat API.
@@ -81,6 +82,7 @@ class OllamaClient(BaseLLMClient):
             model: Specific model tag to use (defaults to self.default_model).
             temperature: Sampling temperature (0.0 - 1.0).
             max_tokens: Maximum tokens in generated response.
+            num_ctx: Size of context window (default 65,536 tokens).
         """
         selected_model = model or self.default_model
         url = f"{self.base_url}/api/chat"
@@ -97,6 +99,7 @@ class OllamaClient(BaseLLMClient):
             "options": {
                 "temperature": float(temperature),
                 "num_predict": int(max_tokens),
+                "num_ctx": int(num_ctx),
             },
         }
 

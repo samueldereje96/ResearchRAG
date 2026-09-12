@@ -28,6 +28,8 @@ from src.api.schemas import (
     QueryRequest,
     QueryResponse,
     CitationItem,
+    TitleRequest,
+    TitleResponse,
     BenchmarkSummaryResponse,
     BenchmarkStrategyResult,
 )
@@ -199,6 +201,7 @@ async def get_paper(paper_id: str):
             section_title=s.get("heading") or s.get("title") or s.get("section_title") or "Section",
             text_length=len(s.get("text", "")),
             preview=s.get("text", "")[:250].strip() + ("..." if len(s.get("text", "")) > 250 else ""),
+            content=s.get("text", "").strip(),
         )
         for s in raw_sections
     ]
@@ -299,6 +302,7 @@ async def query_rag(req: QueryRequest):
             model=req.model,
             temperature=req.temperature,
             max_tokens=req.max_tokens,
+            num_ctx=req.num_ctx,
         )
     except Exception as e:
         logger.error(f"Error executing RAG query: {e}", exc_info=True)
@@ -345,7 +349,47 @@ async def query_rag(req: QueryRequest):
 
 
 # ---------------------------------------------------------
-# 7. Evaluation Benchmark Summary Endpoint
+# 7. LLM Chat Session Title Generator Endpoint
+# ---------------------------------------------------------
+@app.post("/api/chat/title", response_model=TitleResponse, tags=["Generation"])
+async def generate_chat_title(req: TitleRequest):
+    """
+    Synthesizes a short, punchy 3-5 word title for a research conversation using the LLM.
+    """
+    pipeline: ScientificRAGPipeline = app_state["pipeline"]
+    model_name = req.model or "llama3.1:8b"
+    title_prompt = (
+        f"You are an academic research assistant. Provide a concise, high-level title (3 to 5 words maximum) "
+        f"summarizing the topic of this research query. Do NOT use quotes, punctuation, or preamble:\n\n"
+        f"Query: {req.query}\n\nTitle:"
+    )
+
+    try:
+        title_response = pipeline.llm.generate(
+            prompt=title_prompt,
+            system="Provide only a 3 to 5 word title. No quotes, no markdown, no conversational filler.",
+            model=model_name,
+            temperature=0.2,
+            max_tokens=25,
+            num_ctx=4096,
+        )
+        raw_title = title_response.content.strip().strip('"\'').strip()
+        # Clean up any quotes or extra words
+        first_line = raw_title.split("\n")[0].strip()
+        words = first_line.split()
+        if len(words) > 6:
+            clean_title = " ".join(words[:5])
+        else:
+            clean_title = first_line
+        return TitleResponse(title=clean_title or "Research Inquiry")
+    except Exception as e:
+        logger.warning(f"Failed to generate LLM title: {e}")
+        words = req.query.split()[:4]
+        return TitleResponse(title=" ".join(words) if words else "Research Inquiry")
+
+
+# ---------------------------------------------------------
+# 8. Evaluation Benchmark Summary Endpoint
 # ---------------------------------------------------------
 @app.get("/api/benchmark/summary", response_model=BenchmarkSummaryResponse, tags=["Evaluation"])
 async def get_benchmark_summary():
