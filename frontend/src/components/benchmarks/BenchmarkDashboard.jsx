@@ -20,8 +20,9 @@ export function BenchmarkDashboard() {
   }, []);
 
   return (
-    <div style={{ flex: 1, overflowY: "auto", padding: "28px 36px", maxWidth: "960px", margin: "0 auto", width: "100%" }}>
-      {/* Header */}
+    <div className="page-scroll-container">
+      <div className="page-content-wrapper">
+        {/* Header */}
       <div style={{ marginBottom: "24px" }}>
         <h1 style={{ fontSize: "20px", fontWeight: 600, color: "var(--text-primary)" }}>
           Retrieval Benchmarks
@@ -167,6 +168,7 @@ export function BenchmarkDashboard() {
           </div>
         </div>
       ) : null}
+      </div>
     </div>
   );
 }

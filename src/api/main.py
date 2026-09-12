@@ -196,7 +196,7 @@ async def get_paper(paper_id: str):
 
     section_summaries = [
         SectionSummary(
-            section_title=s.get("title", "Untitled"),
+            section_title=s.get("heading") or s.get("title") or s.get("section_title") or "Section",
             text_length=len(s.get("text", "")),
             preview=s.get("text", "")[:250].strip() + ("..." if len(s.get("text", "")) > 250 else ""),
         )

@@ -3,6 +3,7 @@ import { ArrowUp } from "lucide-react";
 import { RetrievalSelector } from "./RetrievalSelector";
 import { ModelSelector } from "./ModelSelector";
 import { ParameterPopover } from "./ParameterPopover";
+import { ContextMeter } from "./ContextMeter";
 
 export function ChatComposer({
   input,
@@ -66,6 +67,11 @@ export function ChatComposer({
           </div>
 
           <div className="toolbar-right">
+            <ContextMeter
+              input={input}
+              topK={genParams?.top_k || 5}
+            />
+
             <ParameterPopover
               params={genParams}
               onChange={onChangeGenParams}

@@ -13,6 +13,7 @@ export default function App() {
   const [activeTab, setActiveTab] = useState("chat");
   const [theme, setTheme] = useState("light");
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [papersFilter, setPapersFilter] = useState("");
 
   // System & Models
   const [systemStatus, setSystemStatus] = useState(null);
@@ -259,13 +260,16 @@ export default function App() {
           />
         )}
 
-        {activeTab === "papers" && <PapersLibrary />}
+        {activeTab === "papers" && (
+          <PapersLibrary initialFilter={papersFilter} />
+        )}
 
         {activeTab === "benchmarks" && <BenchmarkDashboard />}
 
         {activeTab === "collections" && (
           <CollectionsView
-            onSelectCollection={() => {
+            onSelectCollection={(filterQuery) => {
+              setPapersFilter(filterQuery);
               setActiveTab("papers");
             }}
           />

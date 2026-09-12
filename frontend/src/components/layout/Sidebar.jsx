@@ -1,6 +1,6 @@
 import React from "react";
 import {
-  Plus,
+  NotebookPen,
   MessageSquare,
   Library,
   Folder,
@@ -21,27 +21,75 @@ export function Sidebar({
 }) {
   return (
     <aside className="sidebar">
-      {/* Header */}
+      {/* Header with Brand */}
       <div className="sidebar-header">
         <div className="sidebar-brand">
           <span className="sidebar-brand-mark">◈</span>
           <span className="sidebar-brand-title">Research RAG</span>
         </div>
-        <button
-          className="new-chat-btn"
-          onClick={onNewChat}
-          title="Start a new research conversation"
-        >
-          <Plus size={16} />
-          <span>New Chat</span>
-        </button>
       </div>
 
       {/* Navigation Sections */}
       <div className="sidebar-nav">
-        {/* CHAT SECTION */}
+        {/* 1. PRIMARY WORKSPACE ACTIONS: New Chat, Papers, Collections, Benchmarks */}
         <div className="nav-section">
-          <div className="nav-section-title">Chat</div>
+          {/* New Chat as a clean, clickable nav-item with writing/notebook icon */}
+          <div
+            className="nav-item new-chat-nav-item"
+            onClick={() => {
+              onNewChat();
+              setActiveTab("chat");
+            }}
+            title="Start a new research conversation"
+            style={{ cursor: "pointer" }}
+          >
+            <div className="nav-item-left">
+              <NotebookPen size={16} />
+              <span style={{ fontWeight: 500 }}>New Chat</span>
+            </div>
+          </div>
+
+          {/* Papers */}
+          <div
+            className={`nav-item ${activeTab === "papers" ? "active" : ""}`}
+            onClick={() => setActiveTab("papers")}
+            style={{ cursor: "pointer" }}
+          >
+            <div className="nav-item-left">
+              <Library size={16} />
+              <span>Papers</span>
+            </div>
+            <span className="nav-item-badge">35</span>
+          </div>
+
+          {/* Collections */}
+          <div
+            className={`nav-item ${activeTab === "collections" ? "active" : ""}`}
+            onClick={() => setActiveTab("collections")}
+            style={{ cursor: "pointer" }}
+          >
+            <div className="nav-item-left">
+              <Folder size={16} />
+              <span>Collections</span>
+            </div>
+          </div>
+
+          {/* Benchmarks */}
+          <div
+            className={`nav-item ${activeTab === "benchmarks" ? "active" : ""}`}
+            onClick={() => setActiveTab("benchmarks")}
+            style={{ cursor: "pointer" }}
+          >
+            <div className="nav-item-left">
+              <ChartNoAxesCombined size={16} />
+              <span>Benchmarks</span>
+            </div>
+          </div>
+        </div>
+
+        {/* 2. CHAT HISTORY (Placed after the main workspace items) */}
+        <div className="nav-section" style={{ flex: 1, overflowY: "auto" }}>
+          <div className="nav-section-title">Chat History</div>
           {chatHistory.length === 0 ? (
             <div style={{ padding: "8px 10px", fontSize: "12px", color: "var(--text-muted)" }}>
               No previous chats
@@ -58,7 +106,7 @@ export function Sidebar({
                 style={{ cursor: "pointer" }}
               >
                 <div className="nav-item-left">
-                  <MessageSquare size={15} />
+                  <MessageSquare size={14} />
                   <span title={chat.title}>{chat.title}</span>
                 </div>
                 {chatHistory.length > 1 && (
@@ -78,44 +126,8 @@ export function Sidebar({
           )}
         </div>
 
-        {/* RESEARCH SECTION */}
-        <div className="nav-section">
-          <div className="nav-section-title">Research</div>
-          <div
-            className={`nav-item ${activeTab === "papers" ? "active" : ""}`}
-            onClick={() => setActiveTab("papers")}
-          >
-            <div className="nav-item-left">
-              <Library size={16} />
-              <span>Papers</span>
-            </div>
-            <span className="nav-item-badge">35</span>
-          </div>
-
-          <div
-            className={`nav-item ${activeTab === "collections" ? "active" : ""}`}
-            onClick={() => setActiveTab("collections")}
-          >
-            <div className="nav-item-left">
-              <Folder size={16} />
-              <span>Collections</span>
-            </div>
-          </div>
-
-          <div
-            className={`nav-item ${activeTab === "benchmarks" ? "active" : ""}`}
-            onClick={() => setActiveTab("benchmarks")}
-          >
-            <div className="nav-item-left">
-              <ChartNoAxesCombined size={16} />
-              <span>Benchmarks</span>
-            </div>
-          </div>
-        </div>
-
-        {/* SYSTEM SECTION */}
-        <div className="nav-section" style={{ marginTop: "auto" }}>
-          <div className="nav-section-title">System</div>
+        {/* 3. SETTINGS (Without the 'System' label) */}
+        <div className="nav-section" style={{ marginTop: "auto", borderTop: "1px solid var(--border-subtle)", paddingTop: "8px" }}>
           <div
             className="nav-item"
             onClick={onOpenSettings}
