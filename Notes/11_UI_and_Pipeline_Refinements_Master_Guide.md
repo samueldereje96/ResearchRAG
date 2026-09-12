@@ -9,19 +9,22 @@ This document provides an exhaustive reference of all user interface and retriev
 The AntiGravity WebUI was built on the **Monochrome Research Workstation** design philosophy: extreme typographic clarity, subtle neutral grays, zero gratuitous decorations, and high-density scientific evidence exploration.
 
 ### 1. Navigation & Sidebar Architecture
+- **Brand Header Navigation**: Clicking the main sidebar brand header (`◈ ResearchRAG`) instantly triggers a new chat session and resets focus to the chat composer.
 - **Unified Action Hierarchy**: Re-ordered the left navigation bar to follow the researcher workflow:
-  1. **New Chat** (clickable link item with `PenLine` notebook/writing icon, matching the sidebar background and hover styling rather than an intrusive floating button).
-  2. **Papers Library** (`BookOpen` icon, comprehensive literature browser).
+  1. **New Chat** (clickable link item with `NotebookPen` notebook/writing icon, matching the sidebar background and hover styling rather than an intrusive floating button).
+  2. **Papers Library** (`Library` icon, 35 literature papers catalog).
   3. **Collections** (`Folder` icon, curated thematic groups).
-  4. **Benchmarks** (`ChartNoAxesCombined` icon, empirical evaluation suite).
-  5. **Chat History** (dynamically ordered by `updated_at` with LLM-generated titles).
+  4. **Benchmarks** (`ChartNoAxesCombined` icon, empirical architecture & system evaluation).
+  5. **Ground Truth** (`FileCheck` icon, dedicated 20-question evaluation benchmark suite).
+  6. **Chat History** (dynamically ordered by `updated_at` with LLM-generated titles).
 - **Chrome Simplification**: Removed system clutter ("Ollama connected" bottom badge and redundant system labels) from the bottom-left corner to maintain a distraction-free, focused workspace.
-- **Brand Typography**: Increased the font scale, letter-spacing, and weight of the `ResearchRAG` header in the sidebar, styled with Geist / Inter-grade modern typography.
+- **Brand Typography & Favicon**: Updated the document `<title>` to `ResearchRAG` and replaced the default Vite favicon with a crisp vector SVG featuring the signature monochrome diamond (`◈`) brand mark.
 
 ### 2. Chat Workspace & Message Layout
 - **Hero / Empty State Redesign**:
-  - Replaced scattered tags with a unified, boxed pill card (`.hero-features-box`) directly beneath the title *"Let's dive into research"*.
-  - The pill cleanly encloses three core capability badges: `⚡ Hybrid RRF Retrieval`, `📚 35 Literature Papers`, and `🎯 Grounded Inline Citations`.
+  - Replaced scattered tags and decorative emojis with a unified, boxed pill card (`.hero-features-box`) directly beneath the title *"Let's dive into research"*.
+  - Strictly adheres to the **monochrome workstation aesthetic**: uses crisp Lucide monochrome SVG icons (`Layers`, `BookOpen`, `CheckCircle2`) instead of informal colored emojis.
+  - The pill cleanly encloses three core capability badges: `Hybrid RRF Retrieval`, `35 Literature Papers`, and `Grounded Inline Citations`.
   - Moved sample scientific inquiry cards to the bottom of the viewport so the user can easily click to start an investigation.
 - **Asymmetric User/Assistant Message Layout**:
   - **User Messages**: Positioned on the right side in a subtle, high-contrast bubble (`bg-secondary`, rounded corners), clearly demarcating user intent.
@@ -38,7 +41,7 @@ The AntiGravity WebUI was built on the **Monochrome Research Workstation** desig
 - **Full Scientific Section Reader**: Embedded `SectionViewerModal` allowing researchers to read complete, unabridged parsed sections of any paper directly in the workstation without opening external PDF viewers.
 - **Collections Grid**: Vertically centered the thematic collection cards to eliminate empty whitespace, and wired collection clicks directly into the Papers Library with an active filter applied.
 
-### 5. Redesigned Benchmarks Dashboard
+### 5. Streamlined Benchmarks Dashboard
 - **Model Stack Architecture Grid**: Explicitly lists every model in the active pipeline:
   - **Dense Embedder**: `BAAI/bge-small-en-v1.5` (384 dimensions, cosine similarity).
   - **Sparse Lexical Engine**: `BM25Okapi` ($k_1=1.5, b=0.75$, regex scientific tokenization).
@@ -46,13 +49,19 @@ The AntiGravity WebUI was built on the **Monochrome Research Workstation** desig
   - **Cross-Encoder Reranker**: `cross-encoder/ms-marco-MiniLM-L-6-v2` (6-layer MiniLM, full cross-attention).
 - **Champion Pipeline Metrics**: Displays live metrics across the 20 ground-truth questions (MRR **1.000**, Recall@1 **1.000**, Recall@5 **1.000**, Mean Latency **16.5 ms**).
 - **Systematic Comparison Matrix**: Comparative tabular benchmarks across 5 configurations: Dense (Cosine), Dense (Dot), Sparse (BM25), Hybrid (RRF), and Hybrid + Reranker.
-- **Curated 20 Ground-Truth Question Bank**: Searchable, category-filtered test suite verifying rank `#1` retrieval across Architectures, Datasets, Clinical Metrics, Feature Engineering, and Sensors.
+- **Direct Link Banner**: Features an *"Explore Ground Truth Suite"* quick-action banner navigating directly to the ground-truth benchmark suite.
 
-### 6. Settings Popup Modal
+### 6. Dedicated Ground Truth Evaluation Benchmark Page
+- **Dedicated Navigation**: Placed as a first-class route in the left sidebar (`Ground Truth`, badge: `20`).
+- **Summary Metric Cards**: Displays Total Questions (20), Scientific Domains (5), Champion MRR (1.000), and Target Literature Corpus (35 Papers).
+- **Live Search & Category Filtering**: Interactive search input plus domain filter pills (*Architectures*, *Datasets*, *Clinical Metrics*, *Feature Engineering*, *Sensors & Hardware*).
+- **One-Click Chat Testing**: Every ground-truth question card contains target literature citations, verified `#1` status, and a *"Test in Chat"* button that populates the query into the chat composer and activates the session.
+
+### 7. Settings Popup Modal
 - Replaced the intrusive full-page settings route with a sleek, non-intrusive overlay popup anchored to the settings gear in the sidebar footer.
 - Updated theme terminology to `"Dark theme"` and streamlined controls for model selection, temperature, and top-$P$.
 
-### 7. Custom Low-Profile Scrollbars
+### 8. Custom Low-Profile Scrollbars
 - Injected global viewport-anchored CSS scrollbars (`::-webkit-scrollbar` width `5px`, subtle track and thumb) eliminating bulky browser-default scrollbars across all scrollable containers.
 
 ---
