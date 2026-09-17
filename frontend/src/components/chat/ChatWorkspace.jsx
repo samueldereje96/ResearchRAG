@@ -2,6 +2,7 @@ import React, { useRef, useEffect } from "react";
 import { Layers, BookOpen, CheckCircle2 } from "lucide-react";
 import { MessageItem } from "./MessageItem";
 import { ChatComposer } from "./ChatComposer";
+import { SkeletonLoader } from "./SkeletonLoader";
 
 const SUGGESTED_PROMPTS = [
   "What acoustic spectrogram features and data augmentation are applied to cough audio classification?",
@@ -25,6 +26,7 @@ export function ChatWorkspace({
   genParams,
   onChangeGenParams,
   onResetGenParams,
+  latestTokens,
 }) {
   const messagesEndRef = useRef(null);
 
@@ -45,6 +47,8 @@ export function ChatWorkspace({
     genParams,
     onChangeGenParams,
     onResetGenParams,
+    latestTokens,
+    historyLength: messages.length,
   };
 
   return (
@@ -105,25 +109,32 @@ export function ChatWorkspace({
         <>
           {/* Active Conversation Messages */}
           <div className="chat-messages">
-            {messages.map((msg, index) => (
-              <MessageItem
-                key={index}
-                message={msg}
-                onCitationClick={onCitationClick}
-              />
-            ))}
+            {messages.map((msg, index) => {
+              const isStreamingEmpty =
+                isLoading &&
+                index === messages.length - 1 &&
+                msg.role === "assistant" &&
+                (!msg.content || msg.content.trim().length === 0);
 
-            {isLoading && (
-              <div className="message-row message-row-assistant">
-                <div className="message-sender-line message-sender-assistant">
-                  <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>Research RAG</span>
-                </div>
-                <div style={{ display: "flex", alignItems: "center", gap: "8px", color: "var(--text-muted)", fontSize: "13.5px", padding: "8px 0" }}>
-                  <span className="spinner-dot" style={{ display: "inline-block", width: "6px", height: "6px", borderRadius: "50%", backgroundColor: "var(--text-primary)", animation: "pulse 1.2s infinite" }} />
-                  <span>Synthesizing evidence from scientific papers...</span>
-                </div>
-              </div>
-            )}
+              if (isStreamingEmpty) {
+                return (
+                  <div key={index} className="message-row message-row-assistant">
+                    <div className="message-sender-line message-sender-assistant">
+                      <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>Research RAG</span>
+                    </div>
+                    <SkeletonLoader retrievalMode={retrievalConfig?.mode} />
+                  </div>
+                );
+              }
+
+              return (
+                <MessageItem
+                  key={index}
+                  message={msg}
+                  onCitationClick={onCitationClick}
+                />
+              );
+            })}
 
             <div ref={messagesEndRef} />
           </div>

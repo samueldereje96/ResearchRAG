@@ -13,6 +13,7 @@ from typing import List, Dict, Any, Optional
 
 from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import StreamingResponse
 
 from src.pipeline import ScientificRAGPipeline
 from src.retrieval.reranker import CrossEncoderReranker
@@ -347,6 +348,56 @@ async def query_rag(req: QueryRequest):
         tokens_generated=rag_result.tokens_generated,
         prompt_tokens=rag_result.prompt_tokens,
     )
+
+
+# ---------------------------------------------------------
+# 6b. Real-Time Streaming Scientific RAG Endpoint (SSE)
+# ---------------------------------------------------------
+@app.post("/api/query/stream", tags=["RAG"])
+async def query_rag_stream(req: QueryRequest):
+    """
+    Server-Sent Events (SSE) streaming endpoint for scientific RAG queries.
+    Emits typed events:
+    - event: evidence (retrieved candidate passages & diagnostics)
+    - event: token (streamed text delta)
+    - event: done (final completion metadata, citations, token counts)
+    """
+    pipeline: ScientificRAGPipeline = app_state["pipeline"]
+    if not pipeline:
+        raise HTTPException(status_code=503, detail="RAG pipeline not initialized.")
+
+    async def event_generator():
+        try:
+            for item in pipeline.stream_query(
+                question=req.question,
+                top_k=req.top_k,
+                mode=req.mode,
+                fusion=req.fusion,
+                alpha=req.alpha,
+                rerank=req.rerank,
+                model=req.model,
+                temperature=req.temperature,
+                max_tokens=req.max_tokens,
+                num_ctx=req.num_ctx,
+            ):
+                event_type = item.get("type", "message")
+                data_str = json.dumps(item)
+                yield f"event: {event_type}\ndata: {data_str}\n\n"
+        except Exception as e:
+            logger.error(f"Error in stream_query: {e}", exc_info=True)
+            err_data = json.dumps({"type": "error", "error": str(e)})
+            yield f"event: error\ndata: {err_data}\n\n"
+
+    return StreamingResponse(
+        event_generator(),
+        media_type="text/event-stream",
+        headers={
+            "Cache-Control": "no-cache",
+            "Connection": "keep-alive",
+            "X-Accel-Buffering": "no",
+        },
+    )
+
 
 
 # ---------------------------------------------------------

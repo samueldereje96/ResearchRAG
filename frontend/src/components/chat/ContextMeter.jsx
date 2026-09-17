@@ -1,38 +1,50 @@
 import React, { useState } from "react";
 
-export function ContextMeter({ input = "", topK = 5, historyLength = 0 }) {
+export function ContextMeter({
+  input = "",
+  topK = 5,
+  historyLength = 0,
+  maxContext = 65536,
+  onSelectMaxContext,
+  actualTokens = null,
+}) {
   const [showTooltip, setShowTooltip] = useState(false);
-  // Default expanded context window: 64k (65,536 tokens), expandable up to 256k
-  const [maxContext, setMaxContext] = useState(65536);
 
-  // Approximate token counts
-  const systemPromptTokens = 420;
-  const passageTokens = (topK || 5) * 310;
+  // Calculate actual or estimated token consumption
   const inputTokens = Math.ceil((input?.length || 0) / 3.8);
-  const historyTokens = (historyLength || 0) * 220;
+  const historyTokens = (historyLength || 0) * 180;
+  
+  // If actual tokens were reported by backend for latest message, use them;
+  // otherwise calculate based on active input + history (or 0 if empty)
+  const currentTokens = actualTokens !== null && actualTokens !== undefined && actualTokens > 0
+    ? actualTokens + inputTokens
+    : (inputTokens > 0 || historyTokens > 0
+        ? inputTokens + historyTokens + 380 // 380 baseline system prompt when prompt exists
+        : 0);
 
-  const currentTokens = Math.min(
-    maxContext,
-    systemPromptTokens + passageTokens + inputTokens + historyTokens
-  );
-
-  const percentage = Math.min(100, Math.max(1, Math.round((currentTokens / maxContext) * 100)));
+  const percentage = currentTokens === 0
+    ? 0
+    : Math.min(100, Math.max(1, Math.round((currentTokens / maxContext) * 100)));
 
   // Determine dynamic color based on thresholds: Green -> Yellow -> Red
   let statusColor = "#16a34a"; // Green (0-50%)
-  let statusText = "High headroom & low latency";
+  let statusText = "High headroom & ultra-low latency";
   if (percentage > 80) {
     statusColor = "#dc2626"; // Red (>80%)
     statusText = "High context saturation";
   } else if (percentage > 50) {
     statusColor = "#eab308"; // Yellow (51-80%)
     statusText = "Moderate context utilization";
+  } else if (percentage === 0) {
+    statusColor = "var(--text-muted)";
+    statusText = "Clean context buffer";
   }
 
   // SVG circular geometry
   const radius = 9;
   const circumference = 2 * Math.PI * radius;
   const strokeDashoffset = circumference - (percentage / 100) * circumference;
+
 
   return (
     <div
@@ -124,7 +136,7 @@ export function ContextMeter({ input = "", topK = 5, historyLength = 0 }) {
             {[32768, 65536, 131072, 262144].map((sz) => (
               <button
                 key={sz}
-                onClick={() => setMaxContext(sz)}
+                onClick={() => onSelectMaxContext && onSelectMaxContext(sz)}
                 style={{
                   flex: 1,
                   padding: "3px 0",
@@ -167,16 +179,12 @@ export function ContextMeter({ input = "", topK = 5, historyLength = 0 }) {
           {/* Breakdown */}
           <div style={{ display: "flex", flexDirection: "column", gap: "3px", fontSize: "11px", color: "var(--text-muted)" }}>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>Retrieved Evidence ({topK} chunks):</span>
-              <span style={{ fontFamily: "var(--font-mono)" }}>~{passageTokens.toLocaleString()} tok</span>
-            </div>
-            <div style={{ display: "flex", justifyContent: "space-between" }}>
-              <span>System & Query:</span>
-              <span style={{ fontFamily: "var(--font-mono)" }}>~{(systemPromptTokens + inputTokens).toLocaleString()} tok</span>
+              <span>Consumed Tokens:</span>
+              <span style={{ fontFamily: "var(--font-mono)" }}>{currentTokens.toLocaleString()} tok</span>
             </div>
             <div style={{ display: "flex", justifyContent: "space-between" }}>
               <span>Available Headroom:</span>
-              <span style={{ fontFamily: "var(--font-mono)" }}>~{(maxContext - currentTokens).toLocaleString()} tok</span>
+              <span style={{ fontFamily: "var(--font-mono)" }}>~{Math.max(0, maxContext - currentTokens).toLocaleString()} tok</span>
             </div>
           </div>
 

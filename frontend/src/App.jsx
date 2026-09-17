@@ -33,6 +33,7 @@ export default function App() {
     temperature: 0.1,
     top_k: 5,
     max_tokens: 2048,
+    num_ctx: 65536,
   });
 
   // Chat History & Messages
@@ -88,8 +89,13 @@ export default function App() {
   // Active Chat Session
   const currentChat = chatHistory.find((c) => c.id === currentChatId) || chatHistory[0];
 
-  // Start New Chat
+  // Start New Chat (guarded against duplicate empty chats)
   const handleNewChat = () => {
+    if (currentChat && currentChat.messages.length === 0) {
+      setActiveTab("chat");
+      setActiveEvidence(null);
+      return;
+    }
     const newId = `session_${Date.now()}`;
     const newChat = {
       id: newId,
@@ -130,10 +136,29 @@ export default function App() {
     const isFirstMessage = currentChat.messages.length === 0;
     const placeholderTitle = isFirstMessage ? "Synthesizing..." : currentChat.title;
 
+    // Create assistant message shell
+    const assistantMsg = {
+      role: "assistant",
+      content: "",
+      citations: [],
+      retrieved_chunks: [],
+      trace: {
+        query: queryText,
+        retrieval_mode: retrievalConfig.mode,
+        retrieval_time_ms: 0,
+        generation_time_ms: 0,
+        total_time_ms: 0,
+        chunks_count: 0,
+        model: selectedModel,
+        tokens_generated: 0,
+        prompt_tokens: 0,
+      },
+    };
+
     setChatHistory((prev) =>
       prev.map((c) =>
         c.id === currentChat.id
-          ? { ...c, title: placeholderTitle, messages: updatedMessages }
+          ? { ...c, title: placeholderTitle, messages: [...updatedMessages, assistantMsg] }
           : c
       )
     );
@@ -166,56 +191,79 @@ export default function App() {
     setIsLoading(true);
 
     try {
-      const response = await api.query({
-        question: queryText,
-        top_k: genParams.top_k,
-        mode: retrievalConfig.mode,
-        fusion: retrievalConfig.fusion,
-        alpha: retrievalConfig.alpha,
-        rerank: retrievalConfig.rerank,
-        model: selectedModel,
-        temperature: genParams.temperature,
-        max_tokens: genParams.max_tokens,
-      });
-
-      const assistantMsg = {
-        role: "assistant",
-        content: response.answer,
-        citations: response.citations,
-        retrieved_chunks: response.retrieved_chunks,
-        trace: {
-          query: response.query,
-          retrieval_mode: response.retrieval_mode,
-          retrieval_time_ms: response.retrieval_time_ms,
-          generation_time_ms: response.generation_time_ms,
-          total_time_ms: response.total_time_ms,
-          chunks_count: response.retrieved_chunks?.length || 0,
-          model: response.model,
-          tokens_generated: response.tokens_generated,
+      await api.streamQuery(
+        {
+          question: queryText,
+          top_k: genParams.top_k,
+          mode: retrievalConfig.mode,
+          fusion: retrievalConfig.fusion,
+          alpha: retrievalConfig.alpha,
+          rerank: retrievalConfig.rerank,
+          model: selectedModel,
+          temperature: genParams.temperature,
+          max_tokens: genParams.max_tokens,
+          num_ctx: genParams.num_ctx || 65536,
         },
-      };
-
-      setChatHistory((prev) =>
-        prev.map((c) =>
-          c.id === currentChat.id
-            ? { ...c, messages: [...updatedMessages, assistantMsg] }
-            : c
-        )
+        {
+          onEvidence: (evidenceData) => {
+            assistantMsg.retrieved_chunks = evidenceData.retrieved_chunks || [];
+            assistantMsg.trace.retrieval_time_ms = evidenceData.retrieval_time_ms || 0;
+            assistantMsg.trace.retrieval_mode = evidenceData.retrieval_mode || retrievalConfig.mode;
+            assistantMsg.trace.chunks_count = evidenceData.retrieved_chunks?.length || 0;
+            setChatHistory((prev) =>
+              prev.map((c) => {
+                if (c.id !== currentChat.id) return c;
+                const msgs = [...c.messages];
+                msgs[msgs.length - 1] = { ...assistantMsg };
+                return { ...c, messages: msgs };
+              })
+            );
+          },
+          onToken: (delta) => {
+            assistantMsg.content += delta;
+            setChatHistory((prev) =>
+              prev.map((c) => {
+                if (c.id !== currentChat.id) return c;
+                const msgs = [...c.messages];
+                msgs[msgs.length - 1] = { ...assistantMsg };
+                return { ...c, messages: msgs };
+              })
+            );
+          },
+          onDone: (doneData) => {
+            assistantMsg.citations = doneData.citations || [];
+            assistantMsg.content = doneData.answer || assistantMsg.content;
+            assistantMsg.trace.total_time_ms = doneData.total_time_ms || 0;
+            assistantMsg.trace.generation_time_ms = doneData.generation_time_ms || 0;
+            assistantMsg.trace.tokens_generated = doneData.tokens_generated || 0;
+            assistantMsg.trace.prompt_tokens = doneData.prompt_tokens || 0;
+            setChatHistory((prev) =>
+              prev.map((c) => {
+                if (c.id !== currentChat.id) return c;
+                const msgs = [...c.messages];
+                msgs[msgs.length - 1] = { ...assistantMsg };
+                return { ...c, messages: msgs };
+              })
+            );
+            setIsLoading(false);
+          },
+          onError: (err) => {
+            console.error("Streaming error:", err);
+            assistantMsg.content = `Error generating response: ${err.message}. Ensure the FastAPI backend and Ollama are running.`;
+            setChatHistory((prev) =>
+              prev.map((c) => {
+                if (c.id !== currentChat.id) return c;
+                const msgs = [...c.messages];
+                msgs[msgs.length - 1] = { ...assistantMsg };
+                return { ...c, messages: msgs };
+              })
+            );
+            setIsLoading(false);
+          },
+        }
       );
     } catch (err) {
       console.error(err);
-      const errorMsg = {
-        role: "assistant",
-        content: `Error generating response: ${err.message}. Ensure the FastAPI backend and WSL Ollama are running.`,
-      };
-      setChatHistory((prev) =>
-        prev.map((c) =>
-          c.id === currentChat.id
-            ? { ...c, messages: [...updatedMessages, errorMsg] }
-            : c
-        )
-      );
-    } finally {
       setIsLoading(false);
     }
   };
@@ -263,26 +311,34 @@ export default function App() {
 
       {/* 2. Main Workspace */}
       <main className="main-workspace">
-        {activeTab === "chat" && (
-          <ChatWorkspace
-            messages={currentChat.messages}
-            input={input}
-            setInput={setInput}
-            onSend={handleSend}
-            isLoading={isLoading}
-            onCitationClick={handleCitationClick}
-            models={models}
-            selectedModel={selectedModel}
-            onSelectModel={setSelectedModel}
-            retrievalConfig={retrievalConfig}
-            onChangeRetrievalConfig={setRetrievalConfig}
-            genParams={genParams}
-            onChangeGenParams={setGenParams}
-            onResetGenParams={() =>
-              setGenParams({ temperature: 0.1, top_k: 5, max_tokens: 2048 })
-            }
-          />
-        )}
+        {activeTab === "chat" && (() => {
+          const lastAssistant = [...currentChat.messages].reverse().find((m) => m.role === "assistant");
+          const latestTokens = lastAssistant && lastAssistant.trace
+            ? (lastAssistant.trace.tokens_generated || 0) + (lastAssistant.trace.prompt_tokens || 0)
+            : null;
+
+          return (
+            <ChatWorkspace
+              messages={currentChat.messages}
+              input={input}
+              setInput={setInput}
+              onSend={handleSend}
+              isLoading={isLoading}
+              onCitationClick={handleCitationClick}
+              models={models}
+              selectedModel={selectedModel}
+              onSelectModel={setSelectedModel}
+              retrievalConfig={retrievalConfig}
+              onChangeRetrievalConfig={setRetrievalConfig}
+              genParams={genParams}
+              onChangeGenParams={setGenParams}
+              onResetGenParams={() =>
+                setGenParams({ temperature: 0.1, top_k: 5, max_tokens: 2048, num_ctx: 65536 })
+              }
+              latestTokens={latestTokens}
+            />
+          );
+        })()}
 
         {activeTab === "papers" && (
           <PapersLibrary initialFilter={papersFilter} />
