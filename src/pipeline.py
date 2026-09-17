@@ -209,3 +209,142 @@ class ScientificRAGPipeline:
             tokens_generated=llm_response.eval_count,
             prompt_tokens=llm_response.prompt_eval_count,
         )
+
+    def stream_query(
+        self,
+        question: str,
+        top_k: int = 5,
+        mode: Literal["dense", "sparse", "hybrid"] = "hybrid",
+        fusion: Literal["rrf", "weighted"] = "rrf",
+        alpha: float = 0.6,
+        rerank: bool = False,
+        model: Optional[str] = None,
+        temperature: float = 0.1,
+        max_tokens: int = 2048,
+        num_ctx: int = 65536,
+    ):
+        """
+        Executes end-to-end scientific RAG with streaming response.
+        Yields events:
+        1. {"type": "evidence", "retrieved_chunks": [...], "retrieval_mode": ..., "retrieval_time_ms": ...}
+        2. {"type": "token", "delta": "..."}
+        3. {"type": "done", "citations": [...], "tokens_generated": ..., "prompt_tokens": ..., ...}
+        """
+        total_start = time.perf_counter()
+
+        # Step 1: Retrieval
+        retrieval_start = time.perf_counter()
+        pool_size = max(top_k * 4, 20) if rerank else top_k
+
+        if mode == "sparse":
+            if not self.sparse_retriever:
+                raise RuntimeError("Sparse index not loaded. Build BM25 index first.")
+            retrieved_chunks = self.sparse_retriever.retrieve(question, top_k=pool_size)
+        elif mode == "hybrid":
+            if not self.hybrid_retriever:
+                logger.warning("Hybrid retriever not available. Falling back to dense retrieval.")
+                retrieved_chunks = self.dense_retriever.retrieve(question, top_k=pool_size)
+                mode = "dense (fallback)"
+            else:
+                retrieved_chunks = self.hybrid_retriever.retrieve(
+                    question, top_k=pool_size, fusion=fusion, alpha=alpha
+                )
+        else:  # mode == "dense"
+            retrieved_chunks = self.dense_retriever.retrieve(question, top_k=pool_size)
+
+        if rerank:
+            if not self.reranker:
+                self.reranker = CrossEncoderReranker()
+            retrieved_chunks = self.reranker.rerank(question, retrieved_chunks, top_k=top_k)
+            mode = f"{mode}+rerank"
+
+        retrieval_time_ms = (time.perf_counter() - retrieval_start) * 1000.0
+
+        def _get_field(item, key, default=None):
+            if isinstance(item, dict):
+                return item.get(key, default)
+            return getattr(item, key, default)
+
+        # Yield retrieved evidence metadata immediately
+        yield {
+            "type": "evidence",
+            "retrieved_chunks": [
+                {
+                    "chunk_id": _get_field(c, "chunk_id", f"chunk_{i}"),
+                    "paper_id": _get_field(c, "paper_id", (_get_field(c, "metadata") or {}).get("paper_id", "Unknown")),
+                    "text": _get_field(c, "text", ""),
+                    "score": float(_get_field(c, "score", 0.0)),
+                    "metadata": _get_field(c, "metadata", {}),
+                    "section_title": _get_field(c, "section_title", (_get_field(c, "metadata") or {}).get("section_title", "General")),
+                    "page": (_get_field(c, "metadata") or {}).get("page_number", _get_field(c, "page")),
+                }
+                for i, c in enumerate(retrieved_chunks, 1)
+            ],
+            "retrieval_mode": mode,
+            "retrieval_time_ms": retrieval_time_ms,
+        }
+
+        # Step 2: Build evidence-grounded prompt
+        prompt = build_scientific_rag_prompt(question, retrieved_chunks)
+
+        # Step 3: Stream generation from LLM
+        target_model = model or self.default_model
+        full_answer = ""
+        done_info = {}
+
+        if hasattr(self.llm, "stream_chat"):
+            for event in self.llm.stream_chat(
+                prompt=prompt,
+                system=SCIENTIFIC_RAG_SYSTEM_PROMPT,
+                model=target_model,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                num_ctx=num_ctx,
+            ):
+                if event.get("type") == "token":
+                    delta = event.get("delta", "")
+                    full_answer += delta
+                    yield {"type": "token", "delta": delta}
+                elif event.get("type") == "done":
+                    done_info = event
+        else:
+            # Fallback if client doesn't support streaming
+            llm_resp = self.llm.generate(
+                prompt=prompt,
+                system=SCIENTIFIC_RAG_SYSTEM_PROMPT,
+                model=target_model,
+                temperature=temperature,
+                max_tokens=max_tokens,
+                num_ctx=num_ctx,
+            )
+            full_answer = llm_resp.content
+            yield {"type": "token", "delta": full_answer}
+            done_info = {
+                "eval_count": llm_resp.eval_count,
+                "prompt_eval_count": llm_resp.prompt_eval_count,
+                "total_duration_ms": llm_resp.total_duration_ms,
+            }
+
+        # Step 4: Parse final citations
+        citations = self._extract_citations(full_answer, retrieved_chunks)
+        total_time_ms = (time.perf_counter() - total_start) * 1000.0
+
+        yield {
+            "type": "done",
+            "answer": full_answer,
+            "citations": [
+                {
+                    "passage_id": cit.passage_id,
+                    "paper_id": cit.paper_id,
+                    "section_title": cit.section_title,
+                    "page": cit.page,
+                    "score": cit.score,
+                }
+                for cit in citations
+            ],
+            "tokens_generated": done_info.get("eval_count"),
+            "prompt_tokens": done_info.get("prompt_eval_count"),
+            "generation_time_ms": done_info.get("total_duration_ms", 0.0),
+            "total_time_ms": total_time_ms,
+        }
+

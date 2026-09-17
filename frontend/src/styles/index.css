@@ -966,3 +966,71 @@ button {
   border-color: var(--border-strong) !important;
   background-color: var(--bg-hover) !important;
 }
+
+/* Shimmering Skeleton Loader */
+@keyframes skeleton-shimmer-anim {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    var(--bg-secondary) 25%,
+    var(--border-subtle) 50%,
+    var(--bg-secondary) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer-anim 1.6s infinite linear;
+  border-radius: 4px;
+}
+
+.skeleton-message-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 0;
+  max-width: 820px;
+  width: 100%;
+}
+
+.skeleton-header-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.skeleton-badge {
+  height: 22px;
+  width: 210px;
+  border-radius: 6px;
+}
+
+.skeleton-pills-row {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.skeleton-pill {
+  height: 22px;
+  width: 130px;
+  border-radius: 9999px;
+}
+
+.skeleton-body-lines {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 4px;
+}
+
+.skeleton-line {
+  height: 14px;
+  border-radius: 4px;
+}
+

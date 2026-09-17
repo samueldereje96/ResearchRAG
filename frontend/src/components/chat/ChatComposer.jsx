@@ -18,6 +18,8 @@ export function ChatComposer({
   genParams,
   onChangeGenParams,
   onResetGenParams,
+  latestTokens,
+  historyLength,
 }) {
   const textareaRef = useRef(null);
 
@@ -70,6 +72,10 @@ export function ChatComposer({
             <ContextMeter
               input={input}
               topK={genParams?.top_k || 5}
+              historyLength={historyLength || 0}
+              maxContext={genParams?.num_ctx || 65536}
+              onSelectMaxContext={(sz) => onChangeGenParams({ ...genParams, num_ctx: sz })}
+              actualTokens={latestTokens}
             />
 
             <ParameterPopover
