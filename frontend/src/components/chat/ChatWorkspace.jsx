@@ -122,7 +122,10 @@ export function ChatWorkspace({
                     <div className="message-sender-line message-sender-assistant">
                       <span style={{ fontWeight: 600, color: "var(--text-primary)" }}>Research RAG</span>
                     </div>
-                    <SkeletonLoader retrievalMode={retrievalConfig?.mode} />
+                    <SkeletonLoader
+                      retrievalMode={retrievalConfig?.mode}
+                      retrievalTimeMs={msg?.trace?.retrieval_time_ms}
+                    />
                   </div>
                 );
               }

@@ -15,6 +15,7 @@ class LLMResponse:
     total_duration_ms: float
     prompt_eval_count: Optional[int] = None
     eval_count: Optional[int] = None
+    tokens_per_second: Optional[float] = None
     raw_response: Dict[str, Any] = field(default_factory=dict)
 
 

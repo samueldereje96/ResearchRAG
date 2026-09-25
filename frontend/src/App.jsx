@@ -152,6 +152,8 @@ export default function App() {
         model: selectedModel,
         tokens_generated: 0,
         prompt_tokens: 0,
+        tokens_per_second: 0,
+        is_streaming: true,
       },
     };
 
@@ -190,6 +192,10 @@ export default function App() {
 
     setIsLoading(true);
 
+    const requestStartTime = performance.now();
+    let firstTokenTime = null;
+    let streamedTokensCount = 0;
+
     try {
       await api.streamQuery(
         {
@@ -207,7 +213,8 @@ export default function App() {
         {
           onEvidence: (evidenceData) => {
             assistantMsg.retrieved_chunks = evidenceData.retrieved_chunks || [];
-            assistantMsg.trace.retrieval_time_ms = evidenceData.retrieval_time_ms || 0;
+            assistantMsg.trace.retrieval_time_ms =
+              evidenceData.retrieval_time_ms || (performance.now() - requestStartTime);
             assistantMsg.trace.retrieval_mode = evidenceData.retrieval_mode || retrievalConfig.mode;
             assistantMsg.trace.chunks_count = evidenceData.retrieved_chunks?.length || 0;
             setChatHistory((prev) =>
@@ -219,8 +226,19 @@ export default function App() {
               })
             );
           },
-          onToken: (delta) => {
+          onToken: (delta, tokenData) => {
             assistantMsg.content += delta;
+            streamedTokensCount = tokenData?.token_index || (streamedTokensCount + 1);
+            if (!firstTokenTime) {
+              firstTokenTime = performance.now();
+            } else {
+              const elapsedSec = (performance.now() - firstTokenTime) / 1000;
+              if (elapsedSec > 0.05) {
+                assistantMsg.trace.tokens_per_second = Number((streamedTokensCount / elapsedSec).toFixed(1));
+              }
+            }
+            assistantMsg.trace.tokens_generated = streamedTokensCount;
+            assistantMsg.trace.is_streaming = true;
             setChatHistory((prev) =>
               prev.map((c) => {
                 if (c.id !== currentChat.id) return c;
@@ -233,10 +251,29 @@ export default function App() {
           onDone: (doneData) => {
             assistantMsg.citations = doneData.citations || [];
             assistantMsg.content = doneData.answer || assistantMsg.content;
-            assistantMsg.trace.total_time_ms = doneData.total_time_ms || 0;
-            assistantMsg.trace.generation_time_ms = doneData.generation_time_ms || 0;
-            assistantMsg.trace.tokens_generated = doneData.tokens_generated || 0;
+            assistantMsg.trace.total_time_ms = doneData.total_time_ms || (performance.now() - requestStartTime);
+            assistantMsg.trace.generation_time_ms =
+              doneData.generation_time_ms || (firstTokenTime ? (performance.now() - firstTokenTime) : 0);
+            assistantMsg.trace.tokens_generated = doneData.tokens_generated || streamedTokensCount;
             assistantMsg.trace.prompt_tokens = doneData.prompt_tokens || 0;
+            assistantMsg.trace.retrieval_time_ms =
+              doneData.retrieval_time_ms || assistantMsg.trace.retrieval_time_ms;
+
+            // Compute authoritative final tokens per second
+            if (doneData.tokens_per_second && doneData.tokens_per_second > 0) {
+              assistantMsg.trace.tokens_per_second = Number(doneData.tokens_per_second.toFixed(1));
+            } else if (doneData.tokens_generated && doneData.generation_time_ms > 0) {
+              assistantMsg.trace.tokens_per_second = Number(
+                (doneData.tokens_generated / (doneData.generation_time_ms / 1000)).toFixed(1)
+              );
+            } else if (firstTokenTime && streamedTokensCount > 0) {
+              const totalStreamSec = (performance.now() - firstTokenTime) / 1000;
+              if (totalStreamSec > 0) {
+                assistantMsg.trace.tokens_per_second = Number((streamedTokensCount / totalStreamSec).toFixed(1));
+              }
+            }
+
+            assistantMsg.trace.is_streaming = false;
             setChatHistory((prev) =>
               prev.map((c) => {
                 if (c.id !== currentChat.id) return c;
@@ -249,6 +286,7 @@ export default function App() {
           },
           onError: (err) => {
             console.error("Streaming error:", err);
+            assistantMsg.trace.is_streaming = false;
             assistantMsg.content = `Error generating response: ${err.message}. Ensure the FastAPI backend and Ollama are running.`;
             setChatHistory((prev) =>
               prev.map((c) => {
