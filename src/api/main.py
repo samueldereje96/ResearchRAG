@@ -347,6 +347,7 @@ async def query_rag(req: QueryRequest):
         total_time_ms=rag_result.total_time_ms,
         tokens_generated=rag_result.tokens_generated,
         prompt_tokens=rag_result.prompt_tokens,
+        tokens_per_second=rag_result.tokens_per_second,
     )
 
 

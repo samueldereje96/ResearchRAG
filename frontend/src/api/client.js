@@ -96,7 +96,7 @@ export const api = {
             if (eventType === "evidence" && onEvidence) {
               onEvidence(data);
             } else if (eventType === "token" && onToken) {
-              onToken(data.delta);
+              onToken(data.delta, data);
             } else if (eventType === "done" && onDone) {
               onDone(data);
             } else if (eventType === "error" && onError) {

@@ -124,6 +124,14 @@ class OllamaClient(BaseLLMClient):
         message_content = data.get("message", {}).get("content", "")
         eval_count = data.get("eval_count")
         prompt_eval_count = data.get("prompt_eval_count")
+        eval_duration_ns = data.get("eval_duration")
+
+        tokens_per_sec = None
+        if eval_count:
+            if eval_duration_ns and eval_duration_ns > 0:
+                tokens_per_sec = round(eval_count / (eval_duration_ns / 1e9), 2)
+            elif total_duration_ms > 0:
+                tokens_per_sec = round(eval_count / (total_duration_ms / 1000.0), 2)
 
         return LLMResponse(
             content=message_content,
@@ -131,6 +139,7 @@ class OllamaClient(BaseLLMClient):
             total_duration_ms=total_duration_ms,
             prompt_eval_count=prompt_eval_count,
             eval_count=eval_count,
+            tokens_per_second=tokens_per_sec,
             raw_response=data,
         )
 
@@ -146,8 +155,8 @@ class OllamaClient(BaseLLMClient):
         """
         Streams response tokens from Ollama /api/chat.
         Yields events:
-        - {"type": "token", "delta": str}
-        - {"type": "done", "model": str, "total_duration_ms": float, "prompt_eval_count": int, "eval_count": int}
+        - {"type": "token", "delta": str, "token_index": int}
+        - {"type": "done", "model": str, "total_duration_ms": float, "tokens_per_second": float, "prompt_eval_count": int, "eval_count": int}
         """
         import json
 
@@ -171,6 +180,8 @@ class OllamaClient(BaseLLMClient):
         }
 
         start_time = time.perf_counter()
+        first_token_time = None
+        token_count = 0
         try:
             with httpx.Client(timeout=self.timeout) as client:
                 with client.stream("POST", url, json=payload) as response:
@@ -186,16 +197,37 @@ class OllamaClient(BaseLLMClient):
                         msg = chunk.get("message", {})
                         content_delta = msg.get("content", "")
                         if content_delta:
-                            yield {"type": "token", "delta": content_delta}
+                            token_count += 1
+                            if first_token_time is None:
+                                first_token_time = time.perf_counter()
+                            yield {
+                                "type": "token",
+                                "delta": content_delta,
+                                "token_index": token_count,
+                            }
 
                         if chunk.get("done", False):
                             total_duration_ms = (time.perf_counter() - start_time) * 1000.0
+                            eval_count = chunk.get("eval_count") or token_count
+                            eval_duration_ns = chunk.get("eval_duration")
+
+                            if eval_duration_ns and eval_duration_ns > 0:
+                                tokens_per_sec = round(eval_count / (eval_duration_ns / 1e9), 2)
+                            elif first_token_time and token_count > 0:
+                                stream_dur_sec = max(0.001, time.perf_counter() - first_token_time)
+                                tokens_per_sec = round(token_count / stream_dur_sec, 2)
+                            elif total_duration_ms > 0 and eval_count > 0:
+                                tokens_per_sec = round(eval_count / (total_duration_ms / 1000.0), 2)
+                            else:
+                                tokens_per_sec = 0.0
+
                             yield {
                                 "type": "done",
                                 "model": selected_model,
                                 "total_duration_ms": total_duration_ms,
+                                "tokens_per_second": tokens_per_sec,
                                 "prompt_eval_count": chunk.get("prompt_eval_count"),
-                                "eval_count": chunk.get("eval_count"),
+                                "eval_count": eval_count,
                             }
                             return
         except httpx.ConnectError:

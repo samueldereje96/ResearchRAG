@@ -50,6 +50,7 @@ class RAGResult:
     total_time_ms: float
     tokens_generated: Optional[int] = None
     prompt_tokens: Optional[int] = None
+    tokens_per_second: Optional[float] = None
 
 
 class ScientificRAGPipeline:
@@ -196,6 +197,12 @@ class ScientificRAGPipeline:
 
         total_time_ms = (time.perf_counter() - total_start) * 1000.0
 
+        tokens_per_sec = getattr(llm_response, "tokens_per_second", None)
+        if tokens_per_sec is None and llm_response.eval_count and llm_response.total_duration_ms:
+            dur_s = llm_response.total_duration_ms / 1000.0
+            if dur_s > 0:
+                tokens_per_sec = round(llm_response.eval_count / dur_s, 2)
+
         return RAGResult(
             query=question,
             answer=llm_response.content,
@@ -208,6 +215,7 @@ class ScientificRAGPipeline:
             total_time_ms=total_time_ms,
             tokens_generated=llm_response.eval_count,
             prompt_tokens=llm_response.prompt_eval_count,
+            tokens_per_second=tokens_per_sec,
         )
 
     def stream_query(
@@ -329,6 +337,12 @@ class ScientificRAGPipeline:
         citations = self._extract_citations(full_answer, retrieved_chunks)
         total_time_ms = (time.perf_counter() - total_start) * 1000.0
 
+        tokens_per_sec = done_info.get("tokens_per_second")
+        if not tokens_per_sec and done_info.get("eval_count") and done_info.get("total_duration_ms"):
+            dur_s = done_info["total_duration_ms"] / 1000.0
+            if dur_s > 0:
+                tokens_per_sec = round(done_info["eval_count"] / dur_s, 2)
+
         yield {
             "type": "done",
             "answer": full_answer,
@@ -345,6 +359,8 @@ class ScientificRAGPipeline:
             "tokens_generated": done_info.get("eval_count"),
             "prompt_tokens": done_info.get("prompt_eval_count"),
             "generation_time_ms": done_info.get("total_duration_ms", 0.0),
+            "retrieval_time_ms": retrieval_time_ms,
             "total_time_ms": total_time_ms,
+            "tokens_per_second": tokens_per_sec or 0.0,
         }
 

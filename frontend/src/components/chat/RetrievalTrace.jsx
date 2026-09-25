@@ -15,6 +15,7 @@ export function RetrievalTrace({ trace }) {
     chunks_count,
     model,
     tokens_generated,
+    tokens_per_second,
   } = trace;
 
   return (
@@ -26,6 +27,24 @@ export function RetrievalTrace({ trace }) {
       >
         <Waypoints size={13} />
         <span>Retrieval trace</span>
+        {retrieval_time_ms > 0 && (
+          <span className="trace-summary-pill" title="Retrieval Latency">
+            {retrieval_time_ms.toFixed(0)} ms
+          </span>
+        )}
+        {tokens_per_second > 0 && (
+          <span
+            className={`trace-summary-pill ${trace.is_streaming ? "streaming-pill" : ""}`}
+            title={trace.is_streaming ? "Live Generation Speed" : "Generation Speed"}
+          >
+            {tokens_per_second.toFixed(1)} tok/s
+          </span>
+        )}
+        {tokens_generated > 0 && (
+          <span className="trace-summary-pill" title="Tokens Generated">
+            {tokens_generated} tokens
+          </span>
+        )}
         {isOpen ? <ChevronDown size={13} /> : <ChevronRight size={13} />}
       </button>
 
@@ -47,6 +66,13 @@ export function RetrievalTrace({ trace }) {
           </div>
 
           <div className="trace-item">
+            <span className="trace-label">Streaming Speed</span>
+            <span className="trace-value" style={{ color: "var(--accent-primary, #10b981)" }}>
+              {tokens_per_second ? `${tokens_per_second.toFixed(1)} tok/s` : "—"}
+            </span>
+          </div>
+
+          <div className="trace-item">
             <span className="trace-label">Generator Model</span>
             <span className="trace-value">{model || "Local Ollama"}</span>
           </div>
@@ -56,12 +82,12 @@ export function RetrievalTrace({ trace }) {
             <span className="trace-value">{chunks_count || 5} retrieved</span>
           </div>
 
-          {tokens_generated && (
+          {tokens_generated ? (
             <div className="trace-item">
               <span className="trace-label">Tokens Generated</span>
               <span className="trace-value">{tokens_generated}</span>
             </div>
-          )}
+          ) : null}
         </div>
       )}
     </div>

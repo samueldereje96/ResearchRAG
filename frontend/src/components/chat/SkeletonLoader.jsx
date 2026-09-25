@@ -1,7 +1,7 @@
 import React from "react";
 import { Layers } from "lucide-react";
 
-export function SkeletonLoader({ retrievalMode = "Hybrid RRF" }) {
+export function SkeletonLoader({ retrievalMode = "Hybrid RRF", retrievalTimeMs = null }) {
   return (
     <div className="skeleton-message-card">
       {/* 1. Header status row */}
@@ -17,7 +17,11 @@ export function SkeletonLoader({ retrievalMode = "Hybrid RRF" }) {
           }}
         >
           <Layers size={13} style={{ opacity: 0.8 }} />
-          <span>Searching 35 literature papers & synthesizing evidence...</span>
+          <span>
+            {retrievalTimeMs && retrievalTimeMs > 0
+              ? `Retrieved literature passages in ${retrievalTimeMs.toFixed(0)} ms · Synthesizing response...`
+              : "Searching 35 literature papers & synthesizing evidence..."}
+          </span>
         </div>
       </div>
 

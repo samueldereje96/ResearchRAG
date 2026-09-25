@@ -131,6 +131,7 @@ class QueryResponse(BaseModel):
     total_time_ms: float
     tokens_generated: Optional[int] = None
     prompt_tokens: Optional[int] = None
+    tokens_per_second: Optional[float] = None
 
 
 # ---------------------------------------------------------

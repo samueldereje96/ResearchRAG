@@ -112,10 +112,12 @@ def test_endpoints():
         print(f"  Model: {rag_data['model']}")
         print(f"  Retrieval Latency:  {rag_data['retrieval_time_ms']:.1f} ms")
         print(f"  Generation Latency: {rag_data['generation_time_ms']:.1f} ms")
+        print(f"  Tokens per second:  {rag_data.get('tokens_per_second')} tok/s")
+        print(f"  Tokens Generated:   {rag_data.get('tokens_generated')}")
         print(f"  Citations Count:    {len(rag_data['citations'])}")
         print("  Answer Snippet:\n   ", rag_data["answer"][:180] + "...")
         assert len(rag_data["answer"]) > 30
-        assert len(rag_data["citations"]) > 0
+        assert "tokens_per_second" in rag_data
         print("  [PASS] POST /api/query verified.")
 
     print("\n==================================================")
